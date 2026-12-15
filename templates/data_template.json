@@ -1,0 +1,73 @@
+{
+  "caps": [
+    {
+      "id": "TH",
+      "ten": "Tiểu học",
+      "classes": [],
+      "subjectName": {},
+      "teacherFull": {},
+      "raw": [],
+      "homeroom": {},
+      "roles": {},
+      "fixedBusyBuoi": {},
+      "grid": {"soNgay": 5, "tietSang": 4, "tietChieu": 3, "ngoaiLe": {}},
+      "rules": {
+        "oneTietPerDaySubjects": [],
+        "minDaysApartSubjects": {},
+        "afternoonOnlySubjects": [],
+        "sharedRoomSubjects": [],
+        "avoidSlots": {},
+        "shlEnabled": false,
+        "gvcnNoRestBuoi": [],
+        "choCoDauTuan": false
+      },
+      "roomCapacity": {}
+    },
+    {
+      "id": "THCS",
+      "ten": "THCS",
+      "classes": [],
+      "subjectName": {},
+      "teacherFull": {},
+      "raw": [],
+      "homeroom": {},
+      "roles": {},
+      "fixedBusyBuoi": {},
+      "grid": {"soNgay": 5, "tietSang": 5, "tietChieu": 0, "ngoaiLe": {}},
+      "rules": {
+        "oneTietPerDaySubjects": [],
+        "minDaysApartSubjects": {},
+        "afternoonOnlySubjects": [],
+        "sharedRoomSubjects": [],
+        "avoidSlots": {},
+        "shlEnabled": false,
+        "gvcnNoRestBuoi": [],
+        "choCoDauTuan": false
+      },
+      "roomCapacity": {}
+    },
+    {
+      "id": "THPT",
+      "ten": "THPT",
+      "classes": [],
+      "subjectName": {},
+      "teacherFull": {},
+      "raw": [],
+      "homeroom": {},
+      "roles": {},
+      "fixedBusyBuoi": {},
+      "grid": {"soNgay": 6, "tietSang": 5, "tietChieu": 0, "ngoaiLe": {}},
+      "rules": {
+        "oneTietPerDaySubjects": [],
+        "minDaysApartSubjects": {},
+        "afternoonOnlySubjects": [],
+        "sharedRoomSubjects": [],
+        "avoidSlots": {},
+        "shlEnabled": false,
+        "gvcnNoRestBuoi": [],
+        "choCoDauTuan": false
+      },
+      "roomCapacity": {}
+    }
+  ]
+}

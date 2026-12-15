@@ -1,0 +1,1072 @@
+{
+ "caps": [
+  {
+   "id": "TH",
+   "ten": "Tiểu học",
+   "classes": [
+    "1A",
+    "1B",
+    "2A",
+    "2B",
+    "2C",
+    "3A",
+    "3B",
+    "3C",
+    "4A",
+    "4B",
+    "4C",
+    "5A",
+    "5B",
+    "5C"
+   ],
+   "subjectName": {
+    "TV": "Tiếng Việt",
+    "T": "Toán",
+    "TVBS": "Tiếng Việt (BS)",
+    "TBS": "Toán (BS)",
+    "HDTN": "Hoạt động trải nghiệm",
+    "SHL": "Sinh hoạt lớp",
+    "ANH": "Tiếng Anh",
+    "TNXH": "Tự nhiên & Xã hội",
+    "DD": "Đạo đức",
+    "AN": "Âm nhạc",
+    "MT": "Mỹ thuật",
+    "GDTC": "Thể dục",
+    "TIN": "Tin học",
+    "CN": "Công nghệ",
+    "KH": "Khoa học",
+    "LSDL": "Lịch sử - Địa lý",
+    "CHAOCO": "Chào cờ"
+   },
+   "teacherFull": {
+    "GV01": "Đức Thắng (Hiệu phó - BGH)",
+    "GV02": "Quang Vinh",
+    "GV03": "Thu Giang",
+    "GV04": "Kim Yến",
+    "GV05": "Hồng Vân",
+    "GV06": "Việt Khoa",
+    "GV07": "Công Phong",
+    "GV08": "Văn Dũng",
+    "GV09": "Bảo Uyên",
+    "GV10": "Diệu Hương",
+    "GV11": "Mỹ Dung (GVCN 1A)",
+    "GV12": "Thu Hường (GVCN 1B)",
+    "GV13": "Ngọc Bích (GVCN 2A)",
+    "GV14": "Thanh Loan (GVCN 2B)",
+    "GV15": "Kiều Trang (GVCN 2C)",
+    "GV16": "Phương Dung (GVCN 3A)",
+    "GV17": "Bích Ngân (GVCN 3B)",
+    "GV18": "Kim Phượng (GVCN 3C)",
+    "GV19": "Xuân Hòa (GVCN 4A)",
+    "GV20": "Tuyết Nhi (GVCN 4B)",
+    "GV21": "Thùy Dương (GVCN 4C)",
+    "GV22": "Hải Yến (GVCN 5A)",
+    "GV23": "Minh Châu (GVCN 5B)",
+    "GV24": "Thanh Thủy (GVCN 5C)"
+   },
+   "raw": [
+    [
+     "GV01",
+     "TBS",
+     "3B,3C,2A",
+     3
+    ],
+    [
+     "GV02",
+     "TIN",
+     "3A,3B,3C",
+     3
+    ],
+    [
+     "GV02",
+     "MT",
+     "3B,3C",
+     2
+    ],
+    [
+     "GV02",
+     "AN",
+     "3A",
+     1
+    ],
+    [
+     "GV02",
+     "MT",
+     "2C",
+     1
+    ],
+    [
+     "GV03",
+     "ANH",
+     "4A,4B,4C",
+     12
+    ],
+    [
+     "GV03",
+     "ANH",
+     "1A,1B",
+     4
+    ],
+    [
+     "GV03",
+     "TNXH",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV03",
+     "HDTN",
+     "2A",
+     1
+    ],
+    [
+     "GV03",
+     "TBS",
+     "3A",
+     1
+    ],
+    [
+     "GV04",
+     "ANH",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV04",
+     "ANH",
+     "5A,5B,5C",
+     12
+    ],
+    [
+     "GV04",
+     "DD",
+     "2A,2B,2C",
+     3
+    ],
+    [
+     "GV04",
+     "AN",
+     "3C",
+     1
+    ],
+    [
+     "GV05",
+     "ANH",
+     "3A,3B,3C",
+     12
+    ],
+    [
+     "GV05",
+     "AN",
+     "1A,1B,2A,2B,2C",
+     5
+    ],
+    [
+     "GV05",
+     "HDTN",
+     "2B,2C",
+     2
+    ],
+    [
+     "GV05",
+     "MT",
+     "1A",
+     1
+    ],
+    [
+     "GV06",
+     "GDTC",
+     "1A,1B",
+     4
+    ],
+    [
+     "GV06",
+     "TIN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV06",
+     "TIN",
+     "1A,1B",
+     2
+    ],
+    [
+     "GV06",
+     "TIN",
+     "2A,2B,2C",
+     3
+    ],
+    [
+     "GV06",
+     "CN",
+     "5A,5B,5C",
+     3
+    ],
+    [
+     "GV06",
+     "MT",
+     "1B",
+     1
+    ],
+    [
+     "GV07",
+     "AN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV07",
+     "MT",
+     "4A,4B,4C,5A,5B,5C,2A",
+     7
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "3A,3B,3C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "4A,4B,4C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "5A,5B,5C",
+     6
+    ],
+    [
+     "GV08",
+     "AN",
+     "3B",
+     1
+    ],
+    [
+     "GV09",
+     "DD",
+     "1A,1B,4A,4B,4C,5A,5B,5C",
+     8
+    ],
+    [
+     "GV09",
+     "TNXH",
+     "1A,1B,3C",
+     6
+    ],
+    [
+     "GV09",
+     "TVBS",
+     "2B,3A",
+     4
+    ],
+    [
+     "GV09",
+     "TBS",
+     "1A,1B,2C",
+     3
+    ],
+    [
+     "GV09",
+     "TVBS",
+     "1A,2A",
+     2
+    ],
+    [
+     "GV09",
+     "MT",
+     "2B",
+     1
+    ],
+    [
+     "GV10",
+     "CN",
+     "3A,3B,3C,4A,4B,4C",
+     6
+    ],
+    [
+     "GV10",
+     "HDTN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV10",
+     "DD",
+     "3C",
+     1
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "3B,4B,5A",
+     6
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "4A,4C",
+     2
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "5B,5C",
+     2
+    ],
+    [
+     "GV10",
+     "MT",
+     "3A",
+     1
+    ],
+    [
+     "GV11",
+     "TV",
+     "1A",
+     12
+    ],
+    [
+     "GV11",
+     "T",
+     "1A",
+     3
+    ],
+    [
+     "GV11",
+     "TVBS",
+     "1A",
+     2
+    ],
+    [
+     "GV11",
+     "TBS",
+     "1A",
+     2
+    ],
+    [
+     "GV11",
+     "HDTN",
+     "1A",
+     1
+    ],
+    [
+     "GV12",
+     "TV",
+     "1B",
+     12
+    ],
+    [
+     "GV12",
+     "T",
+     "1B",
+     3
+    ],
+    [
+     "GV12",
+     "TVBS",
+     "1B",
+     3
+    ],
+    [
+     "GV12",
+     "TBS",
+     "1B",
+     2
+    ],
+    [
+     "GV12",
+     "HDTN",
+     "1B",
+     1
+    ],
+    [
+     "GV13",
+     "TV",
+     "2A",
+     10
+    ],
+    [
+     "GV13",
+     "T",
+     "2A",
+     5
+    ],
+    [
+     "GV13",
+     "TVBS",
+     "2A",
+     2
+    ],
+    [
+     "GV13",
+     "TBS",
+     "2A",
+     2
+    ],
+    [
+     "GV14",
+     "TV",
+     "2B",
+     10
+    ],
+    [
+     "GV14",
+     "T",
+     "2B",
+     5
+    ],
+    [
+     "GV14",
+     "TVBS",
+     "2B",
+     1
+    ],
+    [
+     "GV14",
+     "TBS",
+     "2B",
+     3
+    ],
+    [
+     "GV15",
+     "TV",
+     "2C",
+     10
+    ],
+    [
+     "GV15",
+     "T",
+     "2C",
+     5
+    ],
+    [
+     "GV15",
+     "TVBS",
+     "2C",
+     3
+    ],
+    [
+     "GV15",
+     "TBS",
+     "2C",
+     2
+    ],
+    [
+     "GV16",
+     "TV",
+     "3A",
+     7
+    ],
+    [
+     "GV16",
+     "T",
+     "3A",
+     5
+    ],
+    [
+     "GV16",
+     "TNXH",
+     "3A",
+     2
+    ],
+    [
+     "GV16",
+     "HDTN",
+     "3A",
+     1
+    ],
+    [
+     "GV16",
+     "DD",
+     "3A",
+     1
+    ],
+    [
+     "GV16",
+     "TBS",
+     "3A",
+     2
+    ],
+    [
+     "GV16",
+     "TVBS",
+     "3A",
+     1
+    ],
+    [
+     "GV17",
+     "TV",
+     "3B",
+     7
+    ],
+    [
+     "GV17",
+     "T",
+     "3B",
+     5
+    ],
+    [
+     "GV17",
+     "TNXH",
+     "3B",
+     2
+    ],
+    [
+     "GV17",
+     "HDTN",
+     "3B",
+     1
+    ],
+    [
+     "GV17",
+     "DD",
+     "3B",
+     1
+    ],
+    [
+     "GV17",
+     "TBS",
+     "3B",
+     2
+    ],
+    [
+     "GV17",
+     "TVBS",
+     "3B",
+     1
+    ],
+    [
+     "GV18",
+     "TV",
+     "3C",
+     7
+    ],
+    [
+     "GV18",
+     "T",
+     "3C",
+     5
+    ],
+    [
+     "GV18",
+     "HDTN",
+     "3C",
+     1
+    ],
+    [
+     "GV18",
+     "TBS",
+     "3C",
+     2
+    ],
+    [
+     "GV18",
+     "TVBS",
+     "3C",
+     3
+    ],
+    [
+     "GV19",
+     "TV",
+     "4A",
+     7
+    ],
+    [
+     "GV19",
+     "T",
+     "4A",
+     5
+    ],
+    [
+     "GV19",
+     "KH",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "LSDL",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "TBS",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "TVBS",
+     "4A",
+     1
+    ],
+    [
+     "GV20",
+     "TV",
+     "4B",
+     7
+    ],
+    [
+     "GV20",
+     "T",
+     "4B",
+     5
+    ],
+    [
+     "GV20",
+     "KH",
+     "4B",
+     2
+    ],
+    [
+     "GV20",
+     "LSDL",
+     "4B",
+     2
+    ],
+    [
+     "GV20",
+     "TBS",
+     "4B",
+     2
+    ],
+    [
+     "GV21",
+     "TV",
+     "4C",
+     7
+    ],
+    [
+     "GV21",
+     "T",
+     "4C",
+     5
+    ],
+    [
+     "GV21",
+     "KH",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "LSDL",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "TBS",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "TVBS",
+     "4C",
+     1
+    ],
+    [
+     "GV22",
+     "TV",
+     "5A",
+     7
+    ],
+    [
+     "GV22",
+     "T",
+     "5A",
+     5
+    ],
+    [
+     "GV22",
+     "KH",
+     "5A",
+     2
+    ],
+    [
+     "GV22",
+     "LSDL",
+     "5A",
+     2
+    ],
+    [
+     "GV22",
+     "TBS",
+     "5A",
+     2
+    ],
+    [
+     "GV23",
+     "TV",
+     "5B",
+     7
+    ],
+    [
+     "GV23",
+     "T",
+     "5B",
+     5
+    ],
+    [
+     "GV23",
+     "KH",
+     "5B",
+     2
+    ],
+    [
+     "GV23",
+     "LSDL",
+     "5B",
+     2
+    ],
+    [
+     "GV23",
+     "TVBS",
+     "5B",
+     1
+    ],
+    [
+     "GV23",
+     "TBS",
+     "5B",
+     2
+    ],
+    [
+     "GV24",
+     "TV",
+     "5C",
+     7
+    ],
+    [
+     "GV24",
+     "T",
+     "5C",
+     5
+    ],
+    [
+     "GV24",
+     "KH",
+     "5C",
+     2
+    ],
+    [
+     "GV24",
+     "LSDL",
+     "5C",
+     2
+    ],
+    [
+     "GV24",
+     "TVBS",
+     "5C",
+     1
+    ],
+    [
+     "GV24",
+     "TBS",
+     "5C",
+     2
+    ]
+   ],
+   "homeroom": {
+    "1A": "GV11",
+    "1B": "GV12",
+    "2A": "GV13",
+    "2B": "GV14",
+    "2C": "GV15",
+    "3A": "GV16",
+    "3B": "GV17",
+    "3C": "GV18",
+    "4A": "GV19",
+    "4B": "GV20",
+    "4C": "GV21",
+    "5A": "GV22",
+    "5B": "GV23",
+    "5C": "GV24"
+   },
+   "roles": {
+    "GV01": [
+     "BGH"
+    ],
+    "GV02": [
+     "TPT_DOI"
+    ],
+    "GV07": [
+     "TPT_DOI"
+    ],
+    "GV12": [
+     "TPCM"
+    ],
+    "GV15": [
+     "TPCM"
+    ],
+    "GV18": [
+     "TTCM"
+    ],
+    "GV20": [
+     "TTCM"
+    ],
+    "GV22": [
+     "TTCM"
+    ],
+    "GV06": [
+     "UU_TIEN_NGHI"
+    ]
+   },
+   "fixedBusyBuoi": {
+    "GV06": [
+     3,
+     6
+    ]
+   },
+   "grid": {
+    "soNgay": 5,
+    "tietSang": 4,
+    "tietChieu": 3,
+    "ngoaiLe": {
+     "0": {
+      "sang": 3
+     },
+     "4": {
+      "chieu": 1
+     }
+    }
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [
+     "ANH"
+    ],
+    "minDaysApartSubjects": {
+     "GDTC": 2
+    },
+    "afternoonOnlySubjects": [
+     "TBS",
+     "TVBS"
+    ],
+    "sharedRoomSubjects": [
+     "TIN"
+    ],
+    "avoidSlots": {
+     "HDTN": [
+      {
+       "day": 0,
+       "ca": "S",
+       "periodInCa": 1
+      },
+      {
+       "day": 4,
+       "ca": "S",
+       "periodInCa": 2
+      }
+     ]
+    },
+    "shlEnabled": true,
+    "gvcnNoRestBuoi": [
+     0
+    ],
+    "choCoDauTuan": true
+   },
+   "roomCapacity": {
+    "TIN": 1
+   }
+  },
+  {
+   "id": "THCS",
+   "ten": "THCS",
+   "classes": [
+    "6A",
+    "6B"
+   ],
+   "subjectName": {
+    "TOAN": "Toán",
+    "VAN": "Ngữ văn",
+    "ANH": "Tiếng Anh",
+    "KHTN": "Khoa học tự nhiên",
+    "LS_DL": "Lịch sử - Địa lý",
+    "GDCD": "GD công dân",
+    "TD": "Thể dục",
+    "TIN": "Tin học",
+    "CN": "Công nghệ",
+    "AN": "Âm nhạc",
+    "MT": "Mỹ thuật",
+    "HDTN": "HĐ trải nghiệm, hướng nghiệp"
+   },
+   "teacherFull": {
+    "DT01": "Đình Trọng (GVCN 6A)",
+    "DT02": "Khánh Vy (GVCN 6B)",
+    "DT03": "Quốc Bảo",
+    "DT04": "Bảo Nguyên"
+   },
+   "raw": [
+    [
+     "DT01",
+     "VAN",
+     "6A",
+     4
+    ],
+    [
+     "DT01",
+     "HDTN",
+     "6A,6B",
+     2
+    ],
+    [
+     "DT02",
+     "VAN",
+     "6B",
+     4
+    ],
+    [
+     "DT03",
+     "TOAN",
+     "6A,6B",
+     8
+    ],
+    [
+     "DT04",
+     "ANH",
+     "6A,6B",
+     6
+    ]
+   ],
+   "homeroom": {
+    "6A": "DT01",
+    "6B": "DT02"
+   },
+   "roles": {},
+   "fixedBusyBuoi": {},
+   "grid": {
+    "soNgay": 5,
+    "tietSang": 5,
+    "tietChieu": 0,
+    "ngoaiLe": {}
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [
+     "ANH"
+    ],
+    "minDaysApartSubjects": {},
+    "afternoonOnlySubjects": [],
+    "sharedRoomSubjects": [],
+    "avoidSlots": {},
+    "shlEnabled": false,
+    "gvcnNoRestBuoi": [],
+    "choCoDauTuan": false
+   },
+   "roomCapacity": {}
+  },
+  {
+   "id": "THPT",
+   "ten": "THPT",
+   "classes": [
+    "10A1",
+    "10A2"
+   ],
+   "subjectName": {
+    "TOAN": "Toán",
+    "VAN": "Ngữ văn",
+    "ANH": "Ngoại ngữ 1",
+    "LS": "Lịch sử",
+    "GDTC": "GDTC",
+    "GDQPAN": "GDQP và An ninh",
+    "HDTN_HN": "HĐ trải nghiệm, hướng nghiệp",
+    "GDDP": "Nội dung GD địa phương",
+    "LY": "Vật lí",
+    "HOA": "Hóa học",
+    "SINH": "Sinh học",
+    "DIA": "Địa lí",
+    "GDKTPL": "GD kinh tế & pháp luật",
+    "CD_LY": "Chuyên đề học tập Lí",
+    "CD_HOA": "Chuyên đề học tập Hóa",
+    "CD_DIA": "Chuyên đề học tập Địa",
+    "DT_TOAN": "Đội tuyển HSG Toán (ngoài giờ chính khóa)"
+   },
+   "teacherFull": {
+    "PT01": "Thế Vinh (GVCN 10A1)",
+    "PT02": "Ánh Tuyết (GVCN 10A2)",
+    "PT03": "Hữu Nghị (dạy Lí + Chuyên đề Lí)",
+    "PT04": "Gia Hân (dạy Sử/Địa)",
+    "PT05": "Công Thành (phụ trách đội tuyển Toán)"
+   },
+   "raw": [
+    [
+     "PT03",
+     "LY",
+     "10A1",
+     3
+    ],
+    [
+     "PT03",
+     "CD_LY",
+     "10A1",
+     2
+    ],
+    [
+     "PT04",
+     "LS",
+     "10A1,10A2",
+     2
+    ],
+    [
+     "PT04",
+     "GDDP",
+     "10A1,10A2",
+     1
+    ],
+    [
+     "PT04",
+     "DIA",
+     "10A2",
+     3
+    ],
+    [
+     "PT04",
+     "CD_DIA",
+     "10A2",
+     2
+    ],
+    [
+     "PT05",
+     "DT_TOAN",
+     "10A1",
+     2
+    ]
+   ],
+   "homeroom": {
+    "10A1": "PT01",
+    "10A2": "PT02"
+   },
+   "roles": {},
+   "fixedBusyBuoi": {},
+   "grid": {
+    "soNgay": 6,
+    "tietSang": 5,
+    "tietChieu": 0,
+    "ngoaiLe": {}
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [],
+    "minDaysApartSubjects": {},
+    "afternoonOnlySubjects": [],
+    "sharedRoomSubjects": [],
+    "avoidSlots": {},
+    "shlEnabled": false,
+    "gvcnNoRestBuoi": [],
+    "choCoDauTuan": false
+   },
+   "roomCapacity": {}
+  }
+ ]
+}

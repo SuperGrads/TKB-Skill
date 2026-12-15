@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Xếp TKB đa cấp học - Trường Demo (Tiểu học / THCS / THPT)</title>
+<style>
+  :root{--navy:#1F4E78;--navy2:#2E6DA4;--bg:#F4F6F9;--card:#ffffff;--text:#222;--muted:#666;--good:#2e7d32;--bad:#c62828;--warn:#b26a00;}
+  *{box-sizing:border-box;}
+  body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px;}
+  h1{font-size:20px;color:var(--navy);margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .card{background:var(--card);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .card h2{font-size:15px;color:var(--navy);margin:0 0 10px;}
+  .card .hint{font-size:12px;color:#777;margin:-4px 0 10px;}
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th,td{border:1px solid #e0e0e0;padding:5px 7px;text-align:left;}
+  th{background:var(--navy);color:#fff;font-weight:600;}
+  td input, td select{width:100%;border:1px solid #ccc;border-radius:4px;padding:3px 5px;font-size:13px;}
+  td input[type=number]{width:100%;}
+  .row-actions button{background:#e53935;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px;}
+  .btnrow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+  button.main{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:9px 16px;font-size:14px;cursor:pointer;}
+  button.main:hover{background:var(--navy2);}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:6px;padding:9px 16px;font-size:14px;cursor:pointer;}
+  button.ghost:disabled{opacity:.5;cursor:not-allowed;}
+  button.small{background:#eef2f7;color:var(--navy);border:1px solid #cfd9e5;border-radius:5px;padding:5px 10px;font-size:12px;cursor:pointer;}
+  #status{font-size:13px;white-space:pre-wrap;margin-top:10px;}
+  .ok{color:var(--good);} .bad{color:var(--bad);} .warn{color:var(--warn);}
+  select,input.num{padding:6px 10px;border-radius:5px;border:1px solid #ccc;font-size:13px;}
+  .tabs{display:flex;gap:8px;margin-bottom:10px;}
+  .grid td.fixed{background:#E2EFDA;} .grid td.morning{background:#DDEBF7;} .grid td.afternoon{background:#FFF2CC;}
+  .grid td{font-size:12.5px; white-space:pre-line;}
+  .viol{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:10px;font-size:13px;color:#8a4b00;}
+  .viol li{margin-bottom:3px;}
+  footer{font-size:12px;color:var(--muted);margin-top:30px;}
+  details.cfg summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14px;padding:4px 0;}
+  #searchBox{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:6px;font-size:14px;}
+  #searchCount{font-size:12px;color:#777;margin-top:6px;}
+  tr.flt-hidden{display:none;}
+  .cap-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .tab-btn{background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:8px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;}
+  .tab-btn.active{background:var(--navy);color:#fff;}
+  #capTitle{color:var(--navy);font-size:16px;margin:0 0 10px;}
+  .grid-cfg-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+  .grid-cfg-row label{font-size:13px;}
+  .grid-cfg-row input{width:70px;margin-left:6px;}
+</style>
+</head>
+<body>
+
+<h1>Xếp Thời Khóa Biểu đa cấp học <span style="font-size:12px;color:#999;font-weight:400;">— Trường Demo (Tiểu học / THCS / THPT, lưới buổi-tiết tùy chỉnh, tìm kiếm kiểu lọc)</span></h1>
+<div class="sub">Công cụ chạy OFFLINE hoàn toàn trong trình duyệt này (không cần mạng). Chọn CẤP HỌC ở các nút bên dưới — mỗi cấp có số lớp, số giáo viên, số buổi/tiết mỗi tuần, quy tắc riêng và được xếp lịch RIÊNG (độc lập với cấp khác). Mọi thay đổi (lớp, giáo viên, số tiết, vai trò, khung giờ...) đều sửa trực tiếp ở các bảng bên dưới - KHÔNG cần sửa code.</div>
+
+<div class="cap-tabs">
+  <button class="tab-btn active" data-idx="0">Tiểu học</button>
+  <button class="tab-btn" data-idx="1">THCS</button>
+  <button class="tab-btn" data-idx="2">THPT</button>
+</div>
+
+<div class="card">
+  <h2>Tìm kiếm / lọc nhanh (chỉ trong cấp đang mở)</h2>
+  <div class="hint">Gõ tên/mã giáo viên, tên/mã môn, tên lớp, "tiết 3", "sáng"/"chiều", hoặc "thứ 2".."thứ 7" — CHỈ những dòng/ô khớp từ khóa mới hiển thị, các dòng/ô khác sẽ bị ẩn bớt. Xóa ô tìm kiếm để hiện lại tất cả. Không phân biệt hoa/thường, có dấu hay không dấu.</div>
+  <input type="text" id="searchBox" placeholder="Ví dụ: Văn Hùng, Tin học, 1A, tiết 3, chiều, thứ 5...">
+  <div id="searchCount"></div>
+</div>
+
+<h2 id="capTitle" style="margin-top:0;"></h2>
+
+<div class="card">
+  <h2>0. Danh sách lớp</h2>
+  <div class="hint">Thêm/bớt lớp tự do — số lớp của cấp học này sẽ tự thay đổi theo, không cần sửa code.</div>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Mã lớp (vd 1A, 6A, 10A1...)</th><th style="width:60px"></th></tr></thead>
+    <tbody id="classTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddClassRow">+ Thêm lớp</button></div>
+</div>
+
+<div class="card">
+  <h2>1. Bảng phân công chuyên môn (có thể sửa trực tiếp)</h2>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th style="width:140px">Giáo viên (mã)</th><th style="width:90px">Môn</th><th>Lớp (cách nhau dấu phẩy)</th><th style="width:90px">Tổng tiết/tuần</th><th style="width:60px"></th></tr></thead>
+    <tbody id="pcTable"></tbody>
+  </table>
+  <div class="btnrow">
+    <button class="small" id="btnAddRow">+ Thêm dòng</button>
+    <span style="font-size:12px;color:#777;align-self:center;">KHÔNG cần khai báo dòng "SHL" — nếu bật Sinh hoạt lớp cố định (mục 5), GVCN tự động dạy theo bảng 2.</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. Giáo viên chủ nhiệm (GVCN)</h2>
+  <div class="hint">Nếu cấp học này có bật "Sinh hoạt lớp cố định" (mục 5), tiết đó LUÔN do đúng GVCN ghi ở đây dạy.</div>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Lớp</th><th>Mã GVCN</th><th style="width:60px"></th></tr></thead>
+    <tbody id="gvcnTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddGvcnRow">+ Thêm dòng</button></div>
+</div>
+
+<div class="card">
+  <h2>3. Vai trò đặc biệt của giáo viên</h2>
+  <div class="hint">
+    Mã vai trò: <b>BGH</b> = Ban giám hiệu (không bị xếp trùng buổi nghỉ của GVCN) · <b>TTCM</b> = Tổ trưởng chuyên môn ·
+    <b>TPCM</b> = Tổ phó chuyên môn · <b>TPT_DOI</b> = Phụ trách Đội/Đoàn (ưu tiên gom tiết, nghỉ nhiều nhất có thể) ·
+    <b>UU_TIEN_NGHI</b> = một cá nhân được ưu tiên nghỉ nhiều hơn 2 buổi. Một người có thể có nhiều vai trò, cách nhau dấu phẩy.
+  </div>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Mã GV</th><th>Vai trò (cách nhau dấu phẩy)</th><th style="width:60px"></th></tr></thead>
+    <tbody id="rolesTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddRolesRow">+ Thêm dòng</button></div>
+</div>
+
+<div class="card">
+  <h2>4. Giáo viên bận cố định ở nơi khác</h2>
+  <div class="hint">Không tính là nghỉ, không xếp trùng. Đánh số buổi: 0=buổi sáng ngày 1 trong tuần, 1=buổi chiều ngày 1, 2=sáng ngày 2, 3=chiều ngày 2... (xem thứ tự ngày ở mục 5). Cũng dùng mục này để khai báo giáo viên bận dạy đội tuyển/bồi dưỡng HSG ngoài giờ chính khóa.</div>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Mã GV</th><th>Buổi bận (cách nhau dấu phẩy)</th><th style="width:60px"></th></tr></thead>
+    <tbody id="busyTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddBusyRow">+ Thêm dòng</button></div>
+</div>
+
+<details class="cfg">
+<summary>5. Khung giờ (số buổi/tiết) và quy tắc đặc thù của cấp học này (bấm để mở)</summary>
+
+<div class="card" style="margin-top:10px;">
+  <h2>5a. Số ngày học / số tiết mỗi buổi (mặc định)</h2>
+  <div class="grid-cfg-row">
+    <label>Số ngày học/tuần: <input type="number" id="gSoNgay" min="5" max="6"></label>
+    <label>Số tiết buổi sáng (mặc định mỗi ngày): <input type="number" id="gTietSang" min="0" max="8"></label>
+    <label>Số tiết buổi chiều (mặc định mỗi ngày): <input type="number" id="gTietChieu" min="0" max="8"></label>
+  </div>
+  <div class="hint">Đặt số tiết chiều = 0 nếu cấp học chỉ học 1 buổi/ngày (không học chiều).</div>
+  <h2 style="margin-top:14px;">5b. Buổi đặc biệt theo ngày (ít/nhiều tiết hơn mặc định)</h2>
+  <div class="hint">Vd Thứ 2 dành 1 tiết đầu cho Chào cờ nên ít hơn các ngày khác 1 tiết sáng — để trống ô = dùng số mặc định ở 5a.</div>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Ngày</th><th>Số tiết sáng</th><th>Số tiết chiều</th><th style="width:60px"></th></tr></thead>
+    <tbody id="ngoaiLeTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddNgoaiLeRow">+ Thêm dòng</button></div>
+  <div class="btnrow" style="margin-top:10px;">
+    <label><input type="checkbox" id="chkChaoCo"> Có tiết Chào cờ đầu tuần (tự động giảm 1 tiết sáng Thứ 2 ở bảng trên)</label>
+  </div>
+  <div class="btnrow">
+    <label><input type="checkbox" id="chkSHL"> Có tiết Sinh hoạt lớp cố định cuối tuần (buổi chiều ngày cuối cùng trong tuần), luôn do GVCN dạy</label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>5c. Quy tắc riêng cho môn học</h2>
+  <div class="grid-cfg-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+    <label style="width:100%;">Môn giới hạn 1 tiết/ngày/lớp (vd Tiếng Anh): <input type="text" id="inOneTiet" style="width:300px;" placeholder="ANH"></label>
+    <label style="width:100%;">Môn cách nhau tối thiểu N ngày, dạng Mã:N (vd Thể dục cách 2 ngày): <input type="text" id="inGapSubjects" style="width:300px;" placeholder="GDTC:2"></label>
+    <label style="width:100%;">Môn chỉ được xếp buổi chiều (vd các môn học thêm/bồi sung): <input type="text" id="inAfternoon" style="width:300px;" placeholder="TBS,TVBS"></label>
+    <label style="width:100%;">GVCN không được nghỉ các buổi số (cách nhau dấu phẩy, xem đánh số ở mục 4): <input type="text" id="inGvcnNoRest" style="width:300px;" placeholder="0"></label>
+  </div>
+  <h3 style="font-size:13px;color:var(--navy);margin:14px 0 6px;">Môn dùng chung phòng có sức chứa giới hạn (vd phòng máy Tin học)</h3>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Mã môn</th><th>Số phòng/chỗ</th><th style="width:60px"></th></tr></thead>
+    <tbody id="roomTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddRoomRow">+ Thêm dòng</button></div>
+  <h3 style="font-size:13px;color:var(--navy);margin:14px 0 6px;">Môn tránh tiết cụ thể (nâng cao, ít dùng)</h3>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th>Mã môn</th><th>Ngày</th><th>Buổi</th><th>Tiết thứ mấy trong buổi đó</th><th style="width:60px"></th></tr></thead>
+    <tbody id="avoidTable"></tbody>
+  </table>
+  <div class="btnrow"><button class="small" id="btnAddAvoidRow">+ Thêm dòng</button></div>
+</div>
+</details>
+
+<div class="card">
+  <h2>6. Xếp lịch</h2>
+  <div class="btnrow">
+    <button class="main" id="btnRun">Xếp lịch cho cấp đang chọn (~15-20 giây)</button>
+    <button class="ghost" id="btnExport" disabled>Tải Excel (.xls) — cấp đang chọn</button>
+    <button class="ghost" id="btnExportAll">Tải Excel (.xls) — TẤT CẢ cấp đã xếp xong</button>
+  </div>
+  <div id="status"></div>
+  <div id="violBox"></div>
+</div>
+
+<div class="card" id="resultCard" style="display:none;">
+  <h2>7. Kết quả</h2>
+  <div class="tabs">
+    <label>Xem theo lớp: <select id="selClass"></select></label>
+    <label>Xem theo GV: <select id="selTeacher"></select></label>
+  </div>
+  <div id="gridHost"></div>
+</div>
+
+<div class="card">
+  <h2>Chú thích mã môn / mã giáo viên (cấp đang chọn)</h2>
+  <div style="display:flex;gap:30px;flex-wrap:wrap;">
+    <table id="subjLegend" style="width:auto;"><thead><tr><th>Mã</th><th>Môn</th></tr></thead><tbody></tbody></table>
+    <table id="teacherLegend" style="width:auto;"><thead><tr><th>Mã</th><th>Giáo viên</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+
+<footer>Mỗi cấp học (Tiểu học/THCS/THPT) có khung buổi-tiết và quy tắc RIÊNG, được xếp lịch ĐỘC LẬP (không kiểm tra trùng giáo viên giữa các cấp — nếu một giáo viên dạy ở nhiều cấp, cần tự kiểm tra thêm). Thuật toán gồm 2 pha: (1) CSP + quay lui dựng một phương án không trùng giáo viên, đúng miền giá trị theo quy tắc mục 5c, không vượt sức chứa phòng dùng chung; (2) tìm kiếm cục bộ (simulated annealing) tối ưu dần số buổi nghỉ ≥2/tuần, GVCN, BGH, và gom tiết cùng khối cùng buổi, ưu tiên các vai trò ở mục 3. Xem docs/ trong bộ skill này để biết cách điền dữ liệu cho từng cấp học, kể cả tổ hợp môn tự chọn THPT và đội tuyển học sinh giỏi.</footer>
+
+<script>
+const EMBEDDED_DATA = {
+ "caps": [
+  {
+   "id": "TH",
+   "ten": "Tiểu học",
+   "classes": [
+    "1A",
+    "1B",
+    "2A",
+    "2B",
+    "2C",
+    "3A",
+    "3B",
+    "3C",
+    "4A",
+    "4B",
+    "4C",
+    "5A",
+    "5B",
+    "5C"
+   ],
+   "subjectName": {
+    "TV": "Tiếng Việt",
+    "T": "Toán",
+    "TVBS": "Tiếng Việt (BS)",
+    "TBS": "Toán (BS)",
+    "HDTN": "Hoạt động trải nghiệm",
+    "SHL": "Sinh hoạt lớp",
+    "ANH": "Tiếng Anh",
+    "TNXH": "Tự nhiên & Xã hội",
+    "DD": "Đạo đức",
+    "AN": "Âm nhạc",
+    "MT": "Mỹ thuật",
+    "GDTC": "Thể dục",
+    "TIN": "Tin học",
+    "CN": "Công nghệ",
+    "KH": "Khoa học",
+    "LSDL": "Lịch sử - Địa lý",
+    "CHAOCO": "Chào cờ"
+   },
+   "teacherFull": {
+    "GV01": "Đức Thắng (Hiệu phó - BGH)",
+    "GV02": "Quang Vinh",
+    "GV03": "Thu Giang",
+    "GV04": "Kim Yến",
+    "GV05": "Hồng Vân",
+    "GV06": "Việt Khoa",
+    "GV07": "Công Phong",
+    "GV08": "Văn Dũng",
+    "GV09": "Bảo Uyên",
+    "GV10": "Diệu Hương",
+    "GV11": "Mỹ Dung (GVCN 1A)",
+    "GV12": "Thu Hường (GVCN 1B)",
+    "GV13": "Ngọc Bích (GVCN 2A)",
+    "GV14": "Thanh Loan (GVCN 2B)",
+    "GV15": "Kiều Trang (GVCN 2C)",
+    "GV16": "Phương Dung (GVCN 3A)",
+    "GV17": "Bích Ngân (GVCN 3B)",
+    "GV18": "Kim Phượng (GVCN 3C)",
+    "GV19": "Xuân Hòa (GVCN 4A)",
+    "GV20": "Tuyết Nhi (GVCN 4B)",
+    "GV21": "Thùy Dương (GVCN 4C)",
+    "GV22": "Hải Yến (GVCN 5A)",
+    "GV23": "Minh Châu (GVCN 5B)",
+    "GV24": "Thanh Thủy (GVCN 5C)"
+   },
+   "raw": [
+    [
+     "GV01",
+     "TBS",
+     "3B,3C,2A",
+     3
+    ],
+    [
+     "GV02",
+     "TIN",
+     "3A,3B,3C",
+     3
+    ],
+    [
+     "GV02",
+     "MT",
+     "3B,3C",
+     2
+    ],
+    [
+     "GV02",
+     "AN",
+     "3A",
+     1
+    ],
+    [
+     "GV02",
+     "MT",
+     "2C",
+     1
+    ],
+    [
+     "GV03",
+     "ANH",
+     "4A,4B,4C",
+     12
+    ],
+    [
+     "GV03",
+     "ANH",
+     "1A,1B",
+     4
+    ],
+    [
+     "GV03",
+     "TNXH",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV03",
+     "HDTN",
+     "2A",
+     1
+    ],
+    [
+     "GV03",
+     "TBS",
+     "3A",
+     1
+    ],
+    [
+     "GV04",
+     "ANH",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV04",
+     "ANH",
+     "5A,5B,5C",
+     12
+    ],
+    [
+     "GV04",
+     "DD",
+     "2A,2B,2C",
+     3
+    ],
+    [
+     "GV04",
+     "AN",
+     "3C",
+     1
+    ],
+    [
+     "GV05",
+     "ANH",
+     "3A,3B,3C",
+     12
+    ],
+    [
+     "GV05",
+     "AN",
+     "1A,1B,2A,2B,2C",
+     5
+    ],
+    [
+     "GV05",
+     "HDTN",
+     "2B,2C",
+     2
+    ],
+    [
+     "GV05",
+     "MT",
+     "1A",
+     1
+    ],
+    [
+     "GV06",
+     "GDTC",
+     "1A,1B",
+     4
+    ],
+    [
+     "GV06",
+     "TIN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV06",
+     "TIN",
+     "1A,1B",
+     2
+    ],
+    [
+     "GV06",
+     "TIN",
+     "2A,2B,2C",
+     3
+    ],
+    [
+     "GV06",
+     "CN",
+     "5A,5B,5C",
+     3
+    ],
+    [
+     "GV06",
+     "MT",
+     "1B",
+     1
+    ],
+    [
+     "GV07",
+     "AN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV07",
+     "MT",
+     "4A,4B,4C,5A,5B,5C,2A",
+     7
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "2A,2B,2C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "3A,3B,3C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "4A,4B,4C",
+     6
+    ],
+    [
+     "GV08",
+     "GDTC",
+     "5A,5B,5C",
+     6
+    ],
+    [
+     "GV08",
+     "AN",
+     "3B",
+     1
+    ],
+    [
+     "GV09",
+     "DD",
+     "1A,1B,4A,4B,4C,5A,5B,5C",
+     8
+    ],
+    [
+     "GV09",
+     "TNXH",
+     "1A,1B,3C",
+     6
+    ],
+    [
+     "GV09",
+     "TVBS",
+     "2B,3A",
+     4
+    ],
+    [
+     "GV09",
+     "TBS",
+     "1A,1B,2C",
+     3
+    ],
+    [
+     "GV09",
+     "TVBS",
+     "1A,2A",
+     2
+    ],
+    [
+     "GV09",
+     "MT",
+     "2B",
+     1
+    ],
+    [
+     "GV10",
+     "CN",
+     "3A,3B,3C,4A,4B,4C",
+     6
+    ],
+    [
+     "GV10",
+     "HDTN",
+     "4A,4B,4C,5A,5B,5C",
+     6
+    ],
+    [
+     "GV10",
+     "DD",
+     "3C",
+     1
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "3B,4B,5A",
+     6
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "4A,4C",
+     2
+    ],
+    [
+     "GV10",
+     "TVBS",
+     "5B,5C",
+     2
+    ],
+    [
+     "GV10",
+     "MT",
+     "3A",
+     1
+    ],
+    [
+     "GV11",
+     "TV",
+     "1A",
+     12
+    ],
+    [
+     "GV11",
+     "T",
+     "1A",
+     3
+    ],
+    [
+     "GV11",
+     "TVBS",
+     "1A",
+     2
+    ],
+    [
+     "GV11",
+     "TBS",
+     "1A",
+     2
+    ],
+    [
+     "GV11",
+     "HDTN",
+     "1A",
+     1
+    ],
+    [
+     "GV12",
+     "TV",
+     "1B",
+     12
+    ],
+    [
+     "GV12",
+     "T",
+     "1B",
+     3
+    ],
+    [
+     "GV12",
+     "TVBS",
+     "1B",
+     3
+    ],
+    [
+     "GV12",
+     "TBS",
+     "1B",
+     2
+    ],
+    [
+     "GV12",
+     "HDTN",
+     "1B",
+     1
+    ],
+    [
+     "GV13",
+     "TV",
+     "2A",
+     10
+    ],
+    [
+     "GV13",
+     "T",
+     "2A",
+     5
+    ],
+    [
+     "GV13",
+     "TVBS",
+     "2A",
+     2
+    ],
+    [
+     "GV13",
+     "TBS",
+     "2A",
+     2
+    ],
+    [
+     "GV14",
+     "TV",
+     "2B",
+     10
+    ],
+    [
+     "GV14",
+     "T",
+     "2B",
+     5
+    ],
+    [
+     "GV14",
+     "TVBS",
+     "2B",
+     1
+    ],
+    [
+     "GV14",
+     "TBS",
+     "2B",
+     3
+    ],
+    [
+     "GV15",
+     "TV",
+     "2C",
+     10
+    ],
+    [
+     "GV15",
+     "T",
+     "2C",
+     5
+    ],
+    [
+     "GV15",
+     "TVBS",
+     "2C",
+     3
+    ],
+    [
+     "GV15",
+     "TBS",
+     "2C",
+     2
+    ],
+    [
+     "GV16",
+     "TV",
+     "3A",
+     7
+    ],
+    [
+     "GV16",
+     "T",
+     "3A",
+     5
+    ],
+    [
+     "GV16",
+     "TNXH",
+     "3A",
+     2
+    ],
+    [
+     "GV16",
+     "HDTN",
+     "3A",
+     1
+    ],
+    [
+     "GV16",
+     "DD",
+     "3A",
+     1
+    ],
+    [
+     "GV16",
+     "TBS",
+     "3A",
+     2
+    ],
+    [
+     "GV16",
+     "TVBS",
+     "3A",
+     1
+    ],
+    [
+     "GV17",
+     "TV",
+     "3B",
+     7
+    ],
+    [
+     "GV17",
+     "T",
+     "3B",
+     5
+    ],
+    [
+     "GV17",
+     "TNXH",
+     "3B",
+     2
+    ],
+    [
+     "GV17",
+     "HDTN",
+     "3B",
+     1
+    ],
+    [
+     "GV17",
+     "DD",
+     "3B",
+     1
+    ],
+    [
+     "GV17",
+     "TBS",
+     "3B",
+     2
+    ],
+    [
+     "GV17",
+     "TVBS",
+     "3B",
+     1
+    ],
+    [
+     "GV18",
+     "TV",
+     "3C",
+     7
+    ],
+    [
+     "GV18",
+     "T",
+     "3C",
+     5
+    ],
+    [
+     "GV18",
+     "HDTN",
+     "3C",
+     1
+    ],
+    [
+     "GV18",
+     "TBS",
+     "3C",
+     2
+    ],
+    [
+     "GV18",
+     "TVBS",
+     "3C",
+     3
+    ],
+    [
+     "GV19",
+     "TV",
+     "4A",
+     7
+    ],
+    [
+     "GV19",
+     "T",
+     "4A",
+     5
+    ],
+    [
+     "GV19",
+     "KH",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "LSDL",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "TBS",
+     "4A",
+     2
+    ],
+    [
+     "GV19",
+     "TVBS",
+     "4A",
+     1
+    ],
+    [
+     "GV20",
+     "TV",
+     "4B",
+     7
+    ],
+    [
+     "GV20",
+     "T",
+     "4B",
+     5
+    ],
+    [
+     "GV20",
+     "KH",
+     "4B",
+     2
+    ],
+    [
+     "GV20",
+     "LSDL",
+     "4B",
+     2
+    ],
+    [
+     "GV20",
+     "TBS",
+     "4B",
+     2
+    ],
+    [
+     "GV21",
+     "TV",
+     "4C",
+     7
+    ],
+    [
+     "GV21",
+     "T",
+     "4C",
+     5
+    ],
+    [
+     "GV21",
+     "KH",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "LSDL",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "TBS",
+     "4C",
+     2
+    ],
+    [
+     "GV21",
+     "TVBS",
+     "4C",
+     1
+    ],
+    [
+     "GV22",
+     "TV",
+     "5A",
+     7
+    ],
+    [
+     "GV22",
+     "T",
+     "5A",
+     5
+    ],
+    [
+     "GV22",
+     "KH",
+     "5A",
+     2
+    ],
+    [
+     "GV22",
+     "LSDL",
+     "5A",
+     2
+    ],
+    [
+     "GV22",
+     "TBS",
+     "5A",
+     2
+    ],
+    [
+     "GV23",
+     "TV",
+     "5B",
+     7
+    ],
+    [
+     "GV23",
+     "T",
+     "5B",
+     5
+    ],
+    [
+     "GV23",
+     "KH",
+     "5B",
+     2
+    ],
+    [
+     "GV23",
+     "LSDL",
+     "5B",
+     2
+    ],
+    [
+     "GV23",
+     "TVBS",
+     "5B",
+     1
+    ],
+    [
+     "GV23",
+     "TBS",
+     "5B",
+     2
+    ],
+    [
+     "GV24",
+     "TV",
+     "5C",
+     7
+    ],
+    [
+     "GV24",
+     "T",
+     "5C",
+     5
+    ],
+    [
+     "GV24",
+     "KH",
+     "5C",
+     2
+    ],
+    [
+     "GV24",
+     "LSDL",
+     "5C",
+     2
+    ],
+    [
+     "GV24",
+     "TVBS",
+     "5C",
+     1
+    ],
+    [
+     "GV24",
+     "TBS",
+     "5C",
+     2
+    ]
+   ],
+   "homeroom": {
+    "1A": "GV11",
+    "1B": "GV12",
+    "2A": "GV13",
+    "2B": "GV14",
+    "2C": "GV15",
+    "3A": "GV16",
+    "3B": "GV17",
+    "3C": "GV18",
+    "4A": "GV19",
+    "4B": "GV20",
+    "4C": "GV21",
+    "5A": "GV22",
+    "5B": "GV23",
+    "5C": "GV24"
+   },
+   "roles": {
+    "GV01": [
+     "BGH"
+    ],
+    "GV02": [
+     "TPT_DOI"
+    ],
+    "GV07": [
+     "TPT_DOI"
+    ],
+    "GV12": [
+     "TPCM"
+    ],
+    "GV15": [
+     "TPCM"
+    ],
+    "GV18": [
+     "TTCM"
+    ],
+    "GV20": [
+     "TTCM"
+    ],
+    "GV22": [
+     "TTCM"
+    ],
+    "GV06": [
+     "UU_TIEN_NGHI"
+    ]
+   },
+   "fixedBusyBuoi": {
+    "GV06": [
+     3,
+     6
+    ]
+   },
+   "grid": {
+    "soNgay": 5,
+    "tietSang": 4,
+    "tietChieu": 3,
+    "ngoaiLe": {
+     "0": {
+      "sang": 3
+     },
+     "4": {
+      "chieu": 1
+     }
+    }
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [
+     "ANH"
+    ],
+    "minDaysApartSubjects": {
+     "GDTC": 2
+    },
+    "afternoonOnlySubjects": [
+     "TBS",
+     "TVBS"
+    ],
+    "sharedRoomSubjects": [
+     "TIN"
+    ],
+    "avoidSlots": {
+     "HDTN": [
+      {
+       "day": 0,
+       "ca": "S",
+       "periodInCa": 1
+      },
+      {
+       "day": 4,
+       "ca": "S",
+       "periodInCa": 2
+      }
+     ]
+    },
+    "shlEnabled": true,
+    "gvcnNoRestBuoi": [
+     0
+    ],
+    "choCoDauTuan": true
+   },
+   "roomCapacity": {
+    "TIN": 1
+   }
+  },
+  {
+   "id": "THCS",
+   "ten": "THCS",
+   "classes": [
+    "6A",
+    "6B"
+   ],
+   "subjectName": {
+    "TOAN": "Toán",
+    "VAN": "Ngữ văn",
+    "ANH": "Tiếng Anh",
+    "KHTN": "Khoa học tự nhiên",
+    "LS_DL": "Lịch sử - Địa lý",
+    "GDCD": "GD công dân",
+    "TD": "Thể dục",
+    "TIN": "Tin học",
+    "CN": "Công nghệ",
+    "AN": "Âm nhạc",
+    "MT": "Mỹ thuật",
+    "HDTN": "HĐ trải nghiệm, hướng nghiệp"
+   },
+   "teacherFull": {
+    "DT01": "Đình Trọng (GVCN 6A)",
+    "DT02": "Khánh Vy (GVCN 6B)",
+    "DT03": "Quốc Bảo",
+    "DT04": "Bảo Nguyên"
+   },
+   "raw": [
+    [
+     "DT01",
+     "VAN",
+     "6A",
+     4
+    ],
+    [
+     "DT01",
+     "HDTN",
+     "6A,6B",
+     2
+    ],
+    [
+     "DT02",
+     "VAN",
+     "6B",
+     4
+    ],
+    [
+     "DT03",
+     "TOAN",
+     "6A,6B",
+     8
+    ],
+    [
+     "DT04",
+     "ANH",
+     "6A,6B",
+     6
+    ]
+   ],
+   "homeroom": {
+    "6A": "DT01",
+    "6B": "DT02"
+   },
+   "roles": {},
+   "fixedBusyBuoi": {},
+   "grid": {
+    "soNgay": 5,
+    "tietSang": 5,
+    "tietChieu": 0,
+    "ngoaiLe": {}
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [
+     "ANH"
+    ],
+    "minDaysApartSubjects": {},
+    "afternoonOnlySubjects": [],
+    "sharedRoomSubjects": [],
+    "avoidSlots": {},
+    "shlEnabled": false,
+    "gvcnNoRestBuoi": [],
+    "choCoDauTuan": false
+   },
+   "roomCapacity": {}
+  },
+  {
+   "id": "THPT",
+   "ten": "THPT",
+   "classes": [
+    "10A1",
+    "10A2"
+   ],
+   "subjectName": {
+    "TOAN": "Toán",
+    "VAN": "Ngữ văn",
+    "ANH": "Ngoại ngữ 1",
+    "LS": "Lịch sử",
+    "GDTC": "GDTC",
+    "GDQPAN": "GDQP và An ninh",
+    "HDTN_HN": "HĐ trải nghiệm, hướng nghiệp",
+    "GDDP": "Nội dung GD địa phương",
+    "LY": "Vật lí",
+    "HOA": "Hóa học",
+    "SINH": "Sinh học",
+    "DIA": "Địa lí",
+    "GDKTPL": "GD kinh tế & pháp luật",
+    "CD_LY": "Chuyên đề học tập Lí",
+    "CD_HOA": "Chuyên đề học tập Hóa",
+    "CD_DIA": "Chuyên đề học tập Địa",
+    "DT_TOAN": "Đội tuyển HSG Toán (ngoài giờ chính khóa)"
+   },
+   "teacherFull": {
+    "PT01": "Thế Vinh (GVCN 10A1)",
+    "PT02": "Ánh Tuyết (GVCN 10A2)",
+    "PT03": "Hữu Nghị (dạy Lí + Chuyên đề Lí)",
+    "PT04": "Gia Hân (dạy Sử/Địa)",
+    "PT05": "Công Thành (phụ trách đội tuyển Toán)"
+   },
+   "raw": [
+    [
+     "PT03",
+     "LY",
+     "10A1",
+     3
+    ],
+    [
+     "PT03",
+     "CD_LY",
+     "10A1",
+     2
+    ],
+    [
+     "PT04",
+     "LS",
+     "10A1,10A2",
+     2
+    ],
+    [
+     "PT04",
+     "GDDP",
+     "10A1,10A2",
+     1
+    ],
+    [
+     "PT04",
+     "DIA",
+     "10A2",
+     3
+    ],
+    [
+     "PT04",
+     "CD_DIA",
+     "10A2",
+     2
+    ],
+    [
+     "PT05",
+     "DT_TOAN",
+     "10A1",
+     2
+    ]
+   ],
+   "homeroom": {
+    "10A1": "PT01",
+    "10A2": "PT02"
+   },
+   "roles": {},
+   "fixedBusyBuoi": {},
+   "grid": {
+    "soNgay": 6,
+    "tietSang": 5,
+    "tietChieu": 0,
+    "ngoaiLe": {}
+   },
+   "rules": {
+    "oneTietPerDaySubjects": [],
+    "minDaysApartSubjects": {},
+    "afternoonOnlySubjects": [],
+    "sharedRoomSubjects": [],
+    "avoidSlots": {},
+    "shlEnabled": false,
+    "gvcnNoRestBuoi": [],
+    "choCoDauTuan": false
+   },
+   "roomCapacity": {}
+  }
+ ]
+};
+</script>
+<script>
+// Thuat toan xep TKB - BAN v3: TONG QUAT HOA cho nhieu cap hoc (Tieu hoc/THCS/THPT),
+// moi cap co the co so ngay hoc/tuan, so tiet buoi sang/chieu, va cac "quy tac dac thu"
+// (mon 1 tiet/ngay, mon cach ngay toi thieu, mon chi day buoi chieu, mon dung chung phong,
+// sinh hoat lop co dinh, chao co dau tuan...) KHAC NHAU, khai bao qua du lieu (grid/rules),
+// khong con hardcode nhu engine.js (ban v1/v2 - VAN GIU NGUYEN, KHONG dong vao file do).
+// Chay duoc ca trong Node (test) va trinh duyet (file HTML offline).
+(function (global) {
+  // ============================================================================
+  // 1) LUOI BUOI/TIET theo tung cap: moi ngay co 2 "ca" (sang/chieu). So tiet moi ca
+  // mac dinh lay tu grid.tietSang/grid.tietChieu, co the "ngoai le" rieng tung ngay qua
+  // grid.ngoaiLe = { [dayIdx]: {sang?: n, chieu?: n} } (vd Thu 2 giam 1 tiet sang vi Chao
+  // co; Thu 6 chieu chi con 1 tiet neu KHONG dung co che "SHL rieng" o duoi).
+  // "buoi" = chi so lien tuc 0..(soNgay*2-1): buoi 2*d = ca sang ngay d, 2*d+1 = ca chieu.
+  // ============================================================================
+  function buildGrid(grid) {
+    const soNgay = grid.soNgay || 5;
+    const tietSang = grid.tietSang != null ? grid.tietSang : 4;
+    const tietChieu = grid.tietChieu != null ? grid.tietChieu : 3;
+    const ngoaiLe = grid.ngoaiLe || {};
+    const SLOTS = [];
+    for (let d = 0; d < soNgay; d++) {
+      const ov = ngoaiLe[d] || {};
+      const nSang = ov.sang != null ? ov.sang : tietSang;
+      const nChieu = ov.chieu != null ? ov.chieu : tietChieu;
+      for (let k = 1; k <= nSang; k++) SLOTS.push({ day: d, ca: "S", periodInCa: k, buoi: 2 * d });
+      for (let k = 1; k <= nChieu; k++) SLOTS.push({ day: d, ca: "C", periodInCa: k, buoi: 2 * d + 1 });
+    }
+    const ALL_IDX = SLOTS.map((_, i) => i);
+    return { SLOTS, ALL_IDX, NBUOI: soNgay * 2, soNgay };
+  }
+
+  const DAY_NAMES_7 = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+  function dayLabels(soNgay) {
+    return DAY_NAMES_7.slice(0, soNgay);
+  }
+  function buoiLabel(soNgay, buoi) {
+    const d = Math.floor(buoi / 2);
+    const ca = buoi % 2 === 0 ? "sáng" : "chiều";
+    return `${dayLabels(soNgay)[d] || "Ngày " + (d + 1)} ${ca}`;
+  }
+
+  // ============================================================================
+  // 2) PHONG DUNG CHUNG (vd Tin hoc): tong quat hoa thanh rules.sharedRoomSubjects (Set
+  // ma mon) + roomCapacity {mon: suc chua}, thay vi hardcode "TIN".
+  // ============================================================================
+  function resourceKeysOf(inst, sharedRoomSubjects) {
+    const keys = [inst.teacher];
+    if (sharedRoomSubjects.has(inst.subj)) keys.push("__ROOM_" + inst.subj);
+    return keys;
+  }
+  function isRoomKey(key) {
+    return key.startsWith("__ROOM_");
+  }
+  function capacityOf(key, roomCapacity) {
+    if (!isRoomKey(key)) return 1;
+    return (roomCapacity && roomCapacity[key.slice(7)]) || 1;
+  }
+  function isSlotBlocked(key, slot, usedByTeacher, roomCapacity) {
+    const u = usedByTeacher[key];
+    if (!u) return false;
+    if (isRoomKey(key)) return (u.get(slot) || 0) >= capacityOf(key, roomCapacity);
+    return u.has(slot);
+  }
+  function addOccupancy(key, slot, usedByTeacher) {
+    if (isRoomKey(key)) {
+      const m = (usedByTeacher[key] = usedByTeacher[key] || new Map());
+      m.set(slot, (m.get(slot) || 0) + 1);
+    } else {
+      (usedByTeacher[key] = usedByTeacher[key] || new Set()).add(slot);
+    }
+  }
+  function removeOccupancy(key, slot, usedByTeacher) {
+    const u = usedByTeacher[key];
+    if (!u) return;
+    if (isRoomKey(key)) {
+      const c = (u.get(slot) || 1) - 1;
+      if (c <= 0) u.delete(slot);
+      else u.set(slot, c);
+    } else {
+      u.delete(slot);
+    }
+  }
+
+  function expandInstances(raw) {
+    const instances = [];
+    const warnings = [];
+    for (const row of raw) {
+      const [teacher, subj, clsStr, totalRaw] = row;
+      if (!teacher || !subj || !clsStr) continue;
+      if (subj === "SHL") continue;
+      const classes = String(clsStr).split(",").map((s) => s.trim()).filter(Boolean);
+      const total = Number(totalRaw);
+      if (!classes.length || !isFinite(total)) continue;
+      const per = total / classes.length;
+      if (Math.abs(per - Math.round(per)) > 1e-6) {
+        warnings.push(`Dòng GV=${teacher} Môn=${subj} Lớp=${clsStr}: Tổng tiết ${total} KHÔNG chia hết cho ${classes.length} lớp — đã bỏ qua dòng này.`);
+        continue;
+      }
+      const n = Math.round(per);
+      for (const c of classes) for (let k = 0; k < n; k++) instances.push({ teacher, subj, cls: c });
+    }
+    return { instances, warnings };
+  }
+
+  // Tong so tiet chuan moi lop/tuan: lay tu grid thuc te (tong tiet schedulable) TRU di so
+  // tiet "co dinh ben ngoai" (SHL) - tinh dong theo grid thay vi hardcode "32" nhu truoc.
+  function expectedPeriodsPerClass(gridInfo) {
+    return gridInfo.SLOTS.length;
+  }
+  function validateTotals(raw, classesList, gridInfo) {
+    const per = {};
+    for (const row of raw) {
+      const [teacher, subj, clsStr, totalRaw] = row;
+      if (subj === "SHL" || !teacher || !subj || !clsStr) continue;
+      const classes = String(clsStr).split(",").map((s) => s.trim()).filter(Boolean);
+      const total = Number(totalRaw);
+      if (!classes.length || !isFinite(total)) continue;
+      const each = total / classes.length;
+      for (const c of classes) per[c] = (per[c] || 0) + each;
+    }
+    const expect = expectedPeriodsPerClass(gridInfo);
+    const problems = [];
+    for (const c of classesList) {
+      const t = per[c] || 0;
+      if (Math.abs(t - expect) > 1e-6) problems.push({ cls: c, total: t, expect });
+    }
+    return problems;
+  }
+
+  // rules = {
+  //   oneTietPerDaySubjects: [mon,...],
+  //   minDaysApartSubjects: {mon: soNgayCach},
+  //   afternoonOnlySubjects: Set(mon),
+  //   sharedRoomSubjects: Set(mon),
+  //   avoidSlots: {mon: [{day,ca,periodInCa},...]},
+  //   fixedBusyBuoi: {teacher: Set(buoi)},
+  //   shlBuoiIndex: so hoac null,
+  //   gvcnNoRestBuoi: [buoi,...] (GVCN khong duoc nghi cac buoi nay),
+  // }
+  function domainFor(inst, rules, SLOTS, ALL_IDX) {
+    const isAfternoonOnly = rules.afternoonOnlySubjects.has(inst.subj);
+    let allowed = isAfternoonOnly ? ALL_IDX.filter((i) => SLOTS[i].ca === "C") : ALL_IDX.slice();
+    // Buoi danh rieng cho Sinh hoat lop (vd chieu ngay cuoi tuan) co the con lai 1 tiet THUC
+    // (xem buildGrid/ngoaiLe) - tiet nay CHI danh cho mon "chi day buoi chieu" (BS), moi mon
+    // khac KHONG duoc xep vao do (de nhuong cho GVCN chuyen sang Sinh hoat lop ngay sau do).
+    if (!isAfternoonOnly && rules.shlBuoiIndex != null) {
+      allowed = allowed.filter((i) => SLOTS[i].buoi !== rules.shlBuoiIndex);
+    }
+    const avoid = rules.avoidSlots && rules.avoidSlots[inst.subj];
+    if (avoid && avoid.length) {
+      allowed = allowed.filter((i) => !avoid.some((a) => a.day === SLOTS[i].day && a.ca === SLOTS[i].ca && a.periodInCa === SLOTS[i].periodInCa));
+    }
+    const busy = rules.fixedBusyBuoi && rules.fixedBusyBuoi[inst.teacher];
+    if (busy && busy.size) allowed = allowed.filter((i) => !busy.has(SLOTS[i].buoi));
+    return allowed;
+  }
+
+  function rand(n) {
+    return (Math.random() * n) | 0;
+  }
+  function shuffle(arr) {
+    for (let k = arr.length - 1; k > 0; k--) {
+      const j = rand(k + 1);
+      const tmp = arr[k];
+      arr[k] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function solveClassCSP(instances, idxs, usedByTeacher, domains, stepBudget, roomCapacity, rules, SLOTS) {
+    const liveDomain = {};
+    const teacherBuoiHint = {};
+    for (const i of idxs) {
+      const inst = instances[i];
+      const used = usedByTeacher[inst.teacher];
+      const base = domains[i];
+      let filtered = used ? base.filter((s) => !used.has(s)) : base.slice();
+      if (rules.sharedRoomSubjects.has(inst.subj)) {
+        const roomKey = "__ROOM_" + inst.subj;
+        filtered = filtered.filter((s) => !isSlotBlocked(roomKey, s, usedByTeacher, roomCapacity));
+      }
+      liveDomain[i] = new Set(filtered);
+      if (used && !teacherBuoiHint[inst.teacher]) {
+        teacherBuoiHint[inst.teacher] = new Set(Array.from(used).map((s) => SLOTS[s].buoi));
+      }
+    }
+    // Nhom theo tung mon can "1 tiet/ngay" va tung mon can "cach ngay toi thieu" (co the
+    // NHIEU mon khac nhau cung luc, khong chi rieng 1 mon nhu ban cu).
+    const oneTietGroups = {};
+    for (const subj of rules.oneTietPerDaySubjects) oneTietGroups[subj] = idxs.filter((i) => instances[i].subj === subj);
+    const gapGroups = {};
+    for (const subj in rules.minDaysApartSubjects) {
+      gapGroups[subj] = { idxs: idxs.filter((i) => instances[i].subj === subj), minGap: rules.minDaysApartSubjects[subj] };
+    }
+    const localAssign = {};
+    let steps = 0;
+    const localTeacherBuoiCount = {};
+    function orderCandidates(i, cands) {
+      const inst = instances[i];
+      const hint = teacherBuoiHint[inst.teacher];
+      const local = localTeacherBuoiCount[inst.teacher];
+      if ((!hint || hint.size === 0) && (!local || local.size === 0)) return shuffle(cands);
+      const preferred = [];
+      const other = [];
+      for (const s of cands) {
+        const b = SLOTS[s].buoi;
+        if ((hint && hint.has(b)) || (local && local.has(b))) preferred.push(s);
+        else other.push(s);
+      }
+      shuffle(preferred);
+      shuffle(other);
+      return preferred.concat(other);
+    }
+    function doPlace(i, s) {
+      localAssign[i] = s;
+      const inst = instances[i];
+      const b = SLOTS[s].buoi;
+      const m = (localTeacherBuoiCount[inst.teacher] = localTeacherBuoiCount[inst.teacher] || new Map());
+      m.set(b, (m.get(b) || 0) + 1);
+      const removals = [];
+      function tryRemove(j, slot) {
+        if (localAssign[j] === undefined && liveDomain[j].has(slot)) {
+          liveDomain[j].delete(slot);
+          removals.push([j, slot]);
+        }
+      }
+      for (const j of idxs) if (j !== i) tryRemove(j, s);
+      const d = SLOTS[s].day;
+      if (oneTietGroups[inst.subj]) {
+        for (const j of oneTietGroups[inst.subj]) {
+          if (j !== i && localAssign[j] === undefined) {
+            for (const slot of Array.from(liveDomain[j])) if (SLOTS[slot].day === d) tryRemove(j, slot);
+          }
+        }
+      }
+      if (gapGroups[inst.subj]) {
+        const { idxs: grp, minGap } = gapGroups[inst.subj];
+        for (const j of grp) {
+          if (j !== i && localAssign[j] === undefined) {
+            for (const slot of Array.from(liveDomain[j])) if (Math.abs(SLOTS[slot].day - d) < minGap) tryRemove(j, slot);
+          }
+        }
+      }
+      let fail = false;
+      for (const [j] of removals) if (localAssign[j] === undefined && liveDomain[j].size === 0) fail = true;
+      return { removals, fail };
+    }
+    function undo(i, removals) {
+      for (const [j, slot] of removals) liveDomain[j].add(slot);
+      const s = localAssign[i];
+      if (s !== undefined) {
+        const inst = instances[i];
+        const b = SLOTS[s].buoi;
+        const m = localTeacherBuoiCount[inst.teacher];
+        if (m) {
+          const c = (m.get(b) || 1) - 1;
+          if (c <= 0) m.delete(b);
+          else m.set(b, c);
+        }
+      }
+      delete localAssign[i];
+    }
+    function pickVar(remaining) {
+      let best = -1,
+        bestSize = Infinity;
+      for (const i of remaining) {
+        const sz = liveDomain[i].size;
+        if (sz < bestSize) {
+          bestSize = sz;
+          best = i;
+          if (sz <= 1) break;
+        }
+      }
+      return best;
+    }
+    function rec(remaining) {
+      steps++;
+      if (steps > stepBudget) return false;
+      if (remaining.length === 0) return true;
+      const i = pickVar(remaining);
+      if (liveDomain[i].size === 0) return false;
+      const cands = orderCandidates(i, Array.from(liveDomain[i]));
+      const rest = remaining.filter((x) => x !== i);
+      for (const s of cands) {
+        const { removals, fail } = doPlace(i, s);
+        if (!fail) {
+          if (rec(rest)) return true;
+        }
+        undo(i, removals);
+      }
+      return false;
+    }
+    const ok = rec(idxs.slice());
+    return { assign: ok ? localAssign : null, steps };
+  }
+
+  const RETRIES_PER_CLASS = 40;
+  function attemptOnce(instances, domains, maxSteps, roomCapacity, rules, SLOTS) {
+    const N = instances.length;
+    const byClass = {};
+    instances.forEach((inst, i) => {
+      (byClass[inst.cls] = byClass[inst.cls] || []).push(i);
+    });
+    const classList = shuffle(Object.keys(byClass));
+    const assign = new Array(N).fill(-1);
+    const usedByTeacher = {};
+    const stepState = { left: maxSteps };
+    function recClass(pos) {
+      if (pos === classList.length) return true;
+      const cls = classList[pos];
+      const idxs = byClass[cls];
+      for (let attempt = 0; attempt < RETRIES_PER_CLASS; attempt++) {
+        if (stepState.left <= 0) return false;
+        const perCallBudget = Math.min(stepState.left, 4000);
+        const { assign: localAssign, steps } = solveClassCSP(instances, idxs, usedByTeacher, domains, perCallBudget, roomCapacity, rules, SLOTS);
+        stepState.left -= steps;
+        if (!localAssign) continue;
+        const added = [];
+        for (const i of idxs) {
+          const s = localAssign[i];
+          assign[i] = s;
+          for (const k of resourceKeysOf(instances[i], rules.sharedRoomSubjects)) {
+            addOccupancy(k, s, usedByTeacher);
+            added.push([k, s]);
+          }
+        }
+        if (recClass(pos + 1)) return true;
+        for (const [t, s] of added) removeOccupancy(t, s, usedByTeacher);
+        for (const i of idxs) assign[i] = -1;
+      }
+      return false;
+    }
+    const ok = recClass(0);
+    return ok ? assign : null;
+  }
+
+  function evaluate(instances, assign, homeroom, clusterGroups, rules, bghTeachers, roomCapacity, SLOTS, NBUOI) {
+    bghTeachers = bghTeachers || new Set();
+    roomCapacity = roomCapacity || {};
+    const fixedBusyBuoi = rules.fixedBusyBuoi || {};
+    const teacherBuoiCount = {};
+    for (let i = 0; i < instances.length; i++) {
+      const inst = instances[i];
+      const buoi = SLOTS[assign[i]].buoi;
+      (teacherBuoiCount[inst.teacher] = teacherBuoiCount[inst.teacher] || new Set()).add(buoi);
+    }
+    const violations = [];
+    for (const roomSubj of rules.sharedRoomSubjects) {
+      const cap = roomCapacity[roomSubj] || 1;
+      const bySlot = {};
+      for (let i = 0; i < instances.length; i++) {
+        if (instances[i].subj !== roomSubj) continue;
+        const s = assign[i];
+        (bySlot[s] = bySlot[s] || []).push(i);
+      }
+      for (const s in bySlot) {
+        if (bySlot[s].length > cap) {
+          const names = bySlot[s].map((i) => `lớp ${instances[i].cls} (${instances[i].teacher})`).join(", ");
+          violations.push(`Vượt sức chứa phòng ${roomSubj} (tối đa ${cap}): ${names} cùng slot`);
+        }
+      }
+    }
+    const allTeachers = Object.keys(teacherBuoiCount);
+    const gvcnSet = new Set(Object.values(homeroom));
+    const offBuoiMap = {};
+    for (const t of allTeachers) {
+      const used = teacherBuoiCount[t];
+      let offBuoi = [];
+      const busySet = fixedBusyBuoi[t] || new Set();
+      const isGVCN = gvcnSet.has(t);
+      for (let b = 0; b < NBUOI; b++) {
+        if (used.has(b) || busySet.has(b)) continue;
+        if (isGVCN && rules.shlBuoiIndex != null && b === rules.shlBuoiIndex) continue;
+        offBuoi.push(b);
+      }
+      offBuoiMap[t] = new Set(offBuoi);
+      if (offBuoi.length < 2) violations.push(`GV ${t}: chỉ có ${offBuoi.length} buổi nghỉ (cần ≥2)`);
+      if (isGVCN) {
+        for (const b of rules.gvcnNoRestBuoi || []) {
+          if (offBuoi.includes(b)) violations.push(`GVCN ${t}: đang nghỉ ${buoiLabel(rules.soNgay, b)} (không được phép)`);
+        }
+      }
+    }
+    for (let i = 0; i < instances.length; i++) {
+      const inst = instances[i];
+      if (!bghTeachers.has(inst.teacher)) continue;
+      const gv = homeroom[inst.cls];
+      if (!gv) continue;
+      const off = offBuoiMap[gv] || new Set();
+      const buoi = SLOTS[assign[i]].buoi;
+      if (off.has(buoi)) violations.push(`${inst.teacher} (BGH) dạy lớp ${inst.cls} đúng vào buổi nghỉ của GVCN ${gv}`);
+    }
+    let clusterOk = 0,
+      clusterTotal = 0;
+    for (const group of clusterGroups) {
+      for (let a = 0; a < group.length; a++)
+        for (let b = a + 1; b < group.length; b++) {
+          clusterTotal++;
+          if (SLOTS[assign[group[a]]].buoi === SLOTS[assign[group[b]]].buoi) clusterOk++;
+        }
+    }
+    return { violations, clusterOk, clusterTotal, teacherBuoiCount, offBuoiMap };
+  }
+
+  function priorityRestBonus(offBuoiMap, priorityTeachers, doiTeachers) {
+    let bonus = 0;
+    for (const t in offBuoiMap) {
+      const extra = Math.max(0, offBuoiMap[t].size - 2);
+      if (doiTeachers.has(t)) bonus += extra * 6;
+      else if (priorityTeachers.has(t)) bonus += extra * 2;
+    }
+    return bonus;
+  }
+
+  function buildTeacherSlotOwner(instances, assign) {
+    const m = {};
+    for (let i = 0; i < instances.length; i++) {
+      const t = instances[i].teacher;
+      (m[t] = m[t] || new Map()).set(assign[i], i);
+    }
+    return m;
+  }
+  function roomCapacityOkAt(instances, assign, idx, roomCapacity, sharedRoomSubjects) {
+    const subj = instances[idx].subj;
+    if (!sharedRoomSubjects.has(subj)) return true;
+    const cap = (roomCapacity && roomCapacity[subj]) || 1;
+    const slot = assign[idx];
+    let c = 0;
+    for (let i = 0; i < instances.length; i++) if (instances[i].subj === subj && assign[i] === slot) c++;
+    return c <= cap;
+  }
+
+  function classInstancesValid(instances, idxs, assign, domainSets, rules, SLOTS) {
+    for (const i of idxs) if (!domainSets[i].has(assign[i])) return false;
+    for (const subj of rules.oneTietPerDaySubjects) {
+      const days = new Set();
+      for (const i of idxs) {
+        if (instances[i].subj !== subj) continue;
+        const d = SLOTS[assign[i]].day;
+        if (days.has(d)) return false;
+        days.add(d);
+      }
+    }
+    for (const subj in rules.minDaysApartSubjects) {
+      const minGap = rules.minDaysApartSubjects[subj];
+      const days = [];
+      for (const i of idxs) if (instances[i].subj === subj) days.push(SLOTS[assign[i]].day);
+      for (let a = 0; a < days.length; a++) for (let b = a + 1; b < days.length; b++) if (Math.abs(days[a] - days[b]) < minGap) return false;
+    }
+    return true;
+  }
+
+  function localSearchImprove(instances, assign, homeroom, clusterGroups, domains, timeBudgetMs, priorityTeachers, doiTeachers, rules, bghTeachers, roomCapacity, SLOTS, NBUOI) {
+    priorityTeachers = priorityTeachers || new Set();
+    doiTeachers = doiTeachers || new Set();
+    const domainSets = domains.map((d) => new Set(d));
+    const byClass = {};
+    instances.forEach((inst, i) => (byClass[inst.cls] = byClass[inst.cls] || []).push(i));
+    const classKeys = Object.keys(byClass);
+    const teacherOwner = buildTeacherSlotOwner(instances, assign);
+    function scoreOf(a) {
+      const ev = evaluate(instances, a, homeroom, clusterGroups, rules, bghTeachers, roomCapacity, SLOTS, NBUOI);
+      const bonus = priorityRestBonus(ev.offBuoiMap, priorityTeachers, doiTeachers);
+      return { score: ev.violations.length * 1000 - ev.clusterOk - bonus, ev };
+    }
+    let cur = scoreOf(assign);
+    let best = { assign: assign.slice(), ev: cur.ev, score: cur.score };
+    const start = Date.now();
+    let iter = 0;
+    const T0 = 6,
+      Tend = 0.015;
+    const ANNEAL_ITERS = 60000;
+    while (Date.now() - start < timeBudgetMs) {
+      iter++;
+      if ((iter & 1023) === 0 && Date.now() - start >= timeBudgetMs) break;
+      const T = T0 * Math.pow(Tend / T0, Math.min(1, iter / ANNEAL_ITERS));
+      const cls = classKeys[rand(classKeys.length)];
+      const idxs = byClass[cls];
+      if (idxs.length < 2) continue;
+      const a = idxs[rand(idxs.length)];
+      let b = idxs[rand(idxs.length)];
+      if (a === b) continue;
+      const oldA = assign[a],
+        oldB = assign[b];
+      assign[a] = oldB;
+      assign[b] = oldA;
+      if (!classInstancesValid(instances, idxs, assign, domainSets, rules, SLOTS)) {
+        assign[a] = oldA;
+        assign[b] = oldB;
+        continue;
+      }
+      const teacherA = instances[a].teacher,
+        teacherB = instances[b].teacher;
+      let conflict = false;
+      if (teacherA !== teacherB) {
+        const mA = teacherOwner[teacherA];
+        const mB = teacherOwner[teacherB];
+        if ((mA && mA.has(oldB)) || (mB && mB.has(oldA))) conflict = true;
+      }
+      if (!conflict && !roomCapacityOkAt(instances, assign, a, roomCapacity, rules.sharedRoomSubjects)) conflict = true;
+      if (!conflict && !roomCapacityOkAt(instances, assign, b, roomCapacity, rules.sharedRoomSubjects)) conflict = true;
+      if (conflict) {
+        assign[a] = oldA;
+        assign[b] = oldB;
+        continue;
+      }
+      const next = scoreOf(assign);
+      const delta = next.score - cur.score;
+      let accept = delta <= 0;
+      if (!accept) accept = Math.random() < Math.exp(-delta / Math.max(T, 1e-6));
+      if (!accept) {
+        assign[a] = oldA;
+        assign[b] = oldB;
+        continue;
+      }
+      if (teacherA !== teacherB) {
+        teacherOwner[teacherA].delete(oldA);
+        teacherOwner[teacherA].set(oldB, a);
+        teacherOwner[teacherB].delete(oldB);
+        teacherOwner[teacherB].set(oldA, b);
+      } else {
+        teacherOwner[teacherA].set(oldA, b);
+        teacherOwner[teacherA].set(oldB, a);
+      }
+      cur = next;
+      if (cur.score < best.score) {
+        best = { assign: assign.slice(), ev: cur.ev, score: cur.score };
+        if (best.ev.violations.length === 0 && best.ev.clusterOk === best.ev.clusterTotal) break;
+      }
+    }
+    return best;
+  }
+
+  function buildClusterGroups(instances) {
+    const firstIdx = {};
+    instances.forEach((inst, i) => {
+      const k3 = `${inst.teacher}|${inst.subj}|${inst.cls}`;
+      if (!(k3 in firstIdx)) firstIdx[k3] = i;
+    });
+    const map = {};
+    instances.forEach((inst) => {
+      const grade = inst.cls[0];
+      const key = `${inst.teacher}|${inst.subj}|${grade}`;
+      map[key] = map[key] || new Set();
+      map[key].add(inst.cls);
+    });
+    const result = [];
+    for (const key in map) {
+      const classes = Array.from(map[key]);
+      if (classes.length > 1) {
+        const [teacher, subj] = key.split("|");
+        const idxs = classes.map((c) => firstIdx[`${teacher}|${subj}|${c}`]).filter((x) => x !== undefined);
+        if (idxs.length > 1) result.push(idxs);
+      }
+    }
+    return result;
+  }
+
+  // scheduleCap: xep lich cho MOT cap hoc (goi rieng tung cap - khong xep dong thoi
+  // nhieu cap, vi moi cap co khung buoi/tiet rieng va thuc te cac truong cung xep TKB
+  // tung cap mot). grid/rules xem mo ta o tren.
+  function scheduleCap(raw, homeroom, classesList, grid, rules, opts) {
+    opts = opts || {};
+    const timeBudgetMs = opts.timeBudgetMs || 20000;
+    const maxStepsPerAttempt = opts.maxStepsPerAttempt || 300000;
+    const priorityTeachers = new Set(opts.priorityRestTeachers || []);
+    const doiTeachers = new Set(opts.doiStaffTeachers || []);
+    const bghTeachers = new Set(opts.bghTeachers || []);
+
+    const gridInfo = buildGrid(grid);
+    const { SLOTS, ALL_IDX, NBUOI } = gridInfo;
+    const fullRules = {
+      oneTietPerDaySubjects: rules.oneTietPerDaySubjects || [],
+      minDaysApartSubjects: rules.minDaysApartSubjects || {},
+      afternoonOnlySubjects: new Set(rules.afternoonOnlySubjects || []),
+      sharedRoomSubjects: new Set(rules.sharedRoomSubjects || []),
+      avoidSlots: rules.avoidSlots || {},
+      fixedBusyBuoi: {},
+      shlEnabled: !!rules.shlEnabled,
+      shlBuoiIndex: rules.shlEnabled ? gridInfo.soNgay * 2 - 1 : null,
+      gvcnNoRestBuoi: rules.gvcnNoRestBuoi || [],
+      soNgay: gridInfo.soNgay,
+    };
+    for (const t in rules.fixedBusyBuoi || {}) fullRules.fixedBusyBuoi[t] = new Set(rules.fixedBusyBuoi[t]);
+    const roomCapacity = rules.roomCapacity || {};
+
+    const totalsProblems = validateTotals(raw, classesList, gridInfo);
+    const { instances, warnings } = expandInstances(raw);
+    const domains = instances.map((inst) => domainFor(inst, fullRules, SLOTS, ALL_IDX));
+    const clusterGroups = buildClusterGroups(instances);
+
+    const start = Date.now();
+    let attempts = 0;
+    let baseAssign = null;
+    while (!baseAssign && Date.now() - start < timeBudgetMs) {
+      attempts++;
+      baseAssign = attemptOnce(instances, domains, maxStepsPerAttempt, roomCapacity, fullRules, SLOTS);
+    }
+    if (!baseAssign) {
+      return { instances, best: null, attempts, warnings, totalsProblems, clusterGroups, SLOTS, NBUOI, gridInfo, rules: fullRules };
+    }
+    function scoreOf(ev) {
+      return ev.violations.length * 1000 - ev.clusterOk - priorityRestBonus(ev.offBuoiMap, priorityTeachers, doiTeachers);
+    }
+    let best = { assign: baseAssign, ev: evaluate(instances, baseAssign, homeroom, clusterGroups, fullRules, bghTeachers, roomCapacity, SLOTS, NBUOI) };
+    let bestScore = scoreOf(best.ev);
+    function isPerfect(ev) {
+      return ev.violations.length === 0 && ev.clusterOk === ev.clusterTotal;
+    }
+    const RESTART_SLICE_MS = 6000;
+    while (!isPerfect(best.ev) && Date.now() - start < timeBudgetMs) {
+      const remain = timeBudgetMs - (Date.now() - start);
+      if (remain < 200) break;
+      const slice = Math.min(remain, RESTART_SLICE_MS);
+      attempts++;
+      const improved = localSearchImprove(
+        instances,
+        baseAssign.slice(),
+        homeroom,
+        clusterGroups,
+        domains,
+        slice,
+        priorityTeachers,
+        doiTeachers,
+        fullRules,
+        bghTeachers,
+        roomCapacity,
+        SLOTS,
+        NBUOI
+      );
+      const score = scoreOf(improved.ev);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { assign: improved.assign, ev: improved.ev };
+      }
+      if (isPerfect(best.ev)) break;
+      if (Date.now() - start < timeBudgetMs - 200) {
+        const alt = attemptOnce(instances, domains, maxStepsPerAttempt, roomCapacity, fullRules, SLOTS);
+        if (alt) baseAssign = alt;
+      }
+    }
+    return { instances, best, attempts, warnings, totalsProblems, clusterGroups, SLOTS, NBUOI, gridInfo, rules: fullRules };
+  }
+
+  global.TKBEngine3 = {
+    buildGrid,
+    dayLabels,
+    buoiLabel,
+    expandInstances,
+    validateTotals,
+    domainFor,
+    attemptOnce,
+    evaluate,
+    buildClusterGroups,
+    localSearchImprove,
+    priorityRestBonus,
+    scheduleCap,
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Xuat workbook Excel (dinh dang SpreadsheetML / Excel XML 2003) - khong can thu vien ngoai,
+// Excel mo truc tiep duoc. Tra ve chuoi XML; goi noi dinh dang bang Blob + <a download>.
+(function (global) {
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function sheetXml(name, rows, colWidths) {
+    const safeName = String(name).slice(0, 31).replace(/[\[\]\*\/\\\?:]/g, " ");
+    let cols = "";
+    (colWidths || []).forEach((w) => {
+      cols += `<Column ss:Width="${w}"/>`;
+    });
+    let rowsXml = "";
+    for (const row of rows) {
+      rowsXml += "<Row>";
+      for (const cell of row) {
+        let styleAttr = "";
+        let text = cell;
+        let bold = false;
+        let wrap = false;
+        if (cell && typeof cell === "object") {
+          text = cell.v;
+          bold = !!cell.bold;
+          wrap = !!cell.wrap;
+        }
+        const styleId = bold ? (wrap ? "sBoldWrap" : "sBold") : wrap ? "sWrap" : "sDefault";
+        rowsXml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${esc(text)}</Data></Cell>`;
+      }
+      rowsXml += "</Row>";
+    }
+    return `<Worksheet ss:Name="${esc(safeName)}"><Table>${cols}${rowsXml}</Table></Worksheet>`;
+  }
+
+  function buildWorkbookXml(sheets) {
+    let sheetsXml = "";
+    for (const s of sheets) sheetsXml += sheetXml(s.name, s.rows, s.colWidths);
+    return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles>
+ <Style ss:ID="sDefault"><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9D9D9"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9D9D9"/></Borders></Style>
+ <Style ss:ID="sWrap"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9D9D9"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9D9D9"/></Borders></Style>
+ <Style ss:ID="sBold"><Font ss:Bold="1"/><Alignment ss:Vertical="Center"/><Interior ss:Color="#1F4E78" ss:Pattern="Solid"/><Font ss:Color="#FFFFFF" ss:Bold="1"/></Style>
+ <Style ss:ID="sBoldWrap"><Font ss:Bold="1"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>
+</Styles>
+${sheetsXml}
+</Workbook>`;
+  }
+
+  function downloadWorkbook(sheets, filename) {
+    const xml = buildWorkbookXml(sheets);
+    const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  global.XlsExport = { downloadWorkbook };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// UI wiring - BAN v3: ho tro NHIEU CAP HOC (Tieu hoc / THCS / THPT), moi cap co khung
+// buoi-tiet va quy tac rieng, so lop/so GV/so tiet/vai tro GV deu sua duoc tu giao dien
+// (khong dong code). Tim kiem kieu LOC: AN hoan toan dong/o KHONG khop, chi hien dong/o
+// khop tu khoa (khac voi ban v2 chi TO VANG).
+const TKBEngine3 = window.TKBEngine3;
+const DAY_NAMES = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+const ROLE_LABELS = {
+  BGH: "Ban giám hiệu",
+  TTCM: "Tổ trưởng CM",
+  TPCM: "Tổ phó CM",
+  TPT_DOI: "Phụ trách Đội/Đoàn",
+  UU_TIEN_NGHI: "Ưu tiên nghỉ nhiều (cá nhân)",
+};
+
+const CAPS = EMBEDDED_DATA.caps; // [{id,ten,classes,subjectName,teacherFull,raw,homeroom,roles,fixedBusyBuoi,grid,rules,roomCapacity}, ...]
+let activeIdx = 0;
+let gridObserver = null; // khai bao som o day (truoc moi loi goi applySearch()) de tranh loi TDZ
+let lastResultByCap = {}; // id -> {instances, assign, SLOTS, NBUOI, homeroom, fixedBusyBuoi, roomCapacity, teacherFull, subjectName, gridInfo, rules}
+
+function cap() {
+  return CAPS[activeIdx];
+}
+
+function reindex(sel) {
+  document.querySelectorAll(`${sel} tr`).forEach((tr, i) => {
+    const idx = tr.querySelector(".idx");
+    if (idx) idx.textContent = i + 1;
+  });
+}
+
+// ===================== Bang 0: Danh sach lop =====================
+function classRowsFromTable() {
+  const arr = [];
+  document.querySelectorAll("#classTable tr").forEach((tr) => {
+    const v = tr.querySelector(".cl-lop").value.trim();
+    if (v) arr.push(v);
+  });
+  return arr;
+}
+function addClassRow(lop) {
+  const tbody = document.getElementById("classTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td class="idx"></td><td><input class="cl-lop" value="${lop || ""}"></td><td class="row-actions"><button>Xóa</button></td>`;
+  tr.querySelector("button").onclick = () => {
+    tr.remove();
+    reindex("#classTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#classTable");
+}
+
+// ===================== Bang 1: Phan cong chuyen mon =====================
+function pcRowsFromTable() {
+  const rows = [];
+  document.querySelectorAll("#pcTable tr").forEach((tr) => {
+    const gv = tr.querySelector(".c-gv").value.trim();
+    const mon = tr.querySelector(".c-mon").value.trim();
+    const lop = tr.querySelector(".c-lop").value.trim();
+    const tiet = tr.querySelector(".c-tiet").value.trim();
+    if (!gv && !mon && !lop) return;
+    rows.push([gv, mon, lop, Number(tiet)]);
+  });
+  return rows;
+}
+function addRow(gv, mon, lop, tiet) {
+  const tbody = document.getElementById("pcTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="c-gv" value="${gv || ""}"></td>
+    <td><input class="c-mon" value="${mon || ""}"></td>
+    <td><input class="c-lop" value="${lop || ""}"></td>
+    <td><input class="c-tiet" type="number" value="${tiet ?? ""}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#pcTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#pcTable");
+}
+
+// ===================== Bang 2: GVCN =====================
+function homeroomRowsFromTable() {
+  const map = {};
+  document.querySelectorAll("#gvcnTable tr").forEach((tr) => {
+    const lop = tr.querySelector(".h-lop").value.trim();
+    const gv = tr.querySelector(".h-gv").value.trim();
+    if (lop && gv) map[lop] = gv;
+  });
+  return map;
+}
+function addGvcnRow(lop, gv) {
+  const tbody = document.getElementById("gvcnTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="h-lop" value="${lop || ""}"></td>
+    <td><input class="h-gv" value="${gv || ""}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#gvcnTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#gvcnTable");
+}
+
+// ===================== Bang 3: Vai tro =====================
+function rolesRowsFromTable() {
+  const map = {};
+  document.querySelectorAll("#rolesTable tr").forEach((tr) => {
+    const gv = tr.querySelector(".r-gv").value.trim();
+    const vt = tr.querySelector(".r-vt").value.trim();
+    if (!gv || !vt) return;
+    map[gv] = vt.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+  });
+  return map;
+}
+function addRolesRow(gv, roles) {
+  const tbody = document.getElementById("rolesTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="r-gv" value="${gv || ""}"></td>
+    <td><input class="r-vt" value="${(roles || []).join(",")}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#rolesTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#rolesTable");
+}
+
+// ===================== Bang 4: Ban co dinh noi khac =====================
+function fixedBusyRowsFromTable() {
+  const map = {};
+  document.querySelectorAll("#busyTable tr").forEach((tr) => {
+    const gv = tr.querySelector(".b-gv").value.trim();
+    const bs = tr.querySelector(".b-buoi").value.trim();
+    if (!gv || !bs) return;
+    const arr = bs.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 0);
+    if (arr.length) map[gv] = arr;
+  });
+  return map;
+}
+function addBusyRow(gv, buoiArr) {
+  const tbody = document.getElementById("busyTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="b-gv" value="${gv || ""}"></td>
+    <td><input class="b-buoi" value="${(buoiArr || []).join(",")}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#busyTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#busyTable");
+}
+
+// ===================== Bang 5: Mon dung chung phong =====================
+function sharedRoomRowsFromTable() {
+  const subjects = [];
+  const cap = {};
+  document.querySelectorAll("#roomTable tr").forEach((tr) => {
+    const mon = tr.querySelector(".ro-mon").value.trim();
+    const sl = Number(tr.querySelector(".ro-sl").value);
+    if (!mon) return;
+    subjects.push(mon);
+    cap[mon] = Number.isInteger(sl) && sl >= 1 ? sl : 1;
+  });
+  return { subjects, cap };
+}
+function addRoomRow(mon, soLuong) {
+  const tbody = document.getElementById("roomTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="ro-mon" value="${mon || ""}"></td>
+    <td><input class="ro-sl" type="number" value="${soLuong ?? 1}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#roomTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#roomTable");
+}
+
+// ===================== Bang 6: Buoi dac biet theo ngay (ngoai le so tiet) =====================
+function ngoaiLeFromTable() {
+  const map = {};
+  document.querySelectorAll("#ngoaiLeTable tr").forEach((tr) => {
+    const ngay = Number(tr.querySelector(".nl-ngay").value);
+    const sang = tr.querySelector(".nl-sang").value.trim();
+    const chieu = tr.querySelector(".nl-chieu").value.trim();
+    if (!Number.isInteger(ngay)) return;
+    const ov = {};
+    if (sang !== "") ov.sang = Number(sang);
+    if (chieu !== "") ov.chieu = Number(chieu);
+    if (Object.keys(ov).length) map[ngay] = ov;
+  });
+  return map;
+}
+function dayOptionsHtml(selected) {
+  const n = Number(document.getElementById("gSoNgay").value) || 5;
+  let html = "";
+  for (let d = 0; d < n; d++) html += `<option value="${d}" ${d === selected ? "selected" : ""}>${DAY_NAMES[d]}</option>`;
+  return html;
+}
+function addNgoaiLeRow(ngay, sang, chieu) {
+  const tbody = document.getElementById("ngoaiLeTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><select class="nl-ngay">${dayOptionsHtml(ngay ?? 0)}</select></td>
+    <td><input class="nl-sang" type="number" placeholder="mặc định" value="${sang ?? ""}"></td>
+    <td><input class="nl-chieu" type="number" placeholder="mặc định" value="${chieu ?? ""}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#ngoaiLeTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#ngoaiLeTable");
+}
+
+// ===================== Bang 7: Mon tranh tiet cu the =====================
+function avoidRowsFromTable() {
+  const map = {};
+  document.querySelectorAll("#avoidTable tr").forEach((tr) => {
+    const mon = tr.querySelector(".av-mon").value.trim();
+    const ngay = Number(tr.querySelector(".av-ngay").value);
+    const ca = tr.querySelector(".av-ca").value;
+    const tiet = Number(tr.querySelector(".av-tiet").value);
+    if (!mon || !Number.isInteger(ngay) || !Number.isInteger(tiet)) return;
+    (map[mon] = map[mon] || []).push({ day: ngay, ca, periodInCa: tiet });
+  });
+  return map;
+}
+function addAvoidRow(mon, day, ca, periodInCa) {
+  const tbody = document.getElementById("avoidTable");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input class="av-mon" value="${mon || ""}"></td>
+    <td><select class="av-ngay">${dayOptionsHtml(day ?? 0)}</select></td>
+    <td><select class="av-ca"><option value="S" ${ca === "S" ? "selected" : ""}>Sáng</option><option value="C" ${ca === "C" ? "selected" : ""}>Chiều</option></select></td>
+    <td><input class="av-tiet" type="number" value="${periodInCa ?? 1}"></td>
+    <td class="row-actions"><button>Xóa</button></td>
+  `;
+  tr.querySelector(".row-actions button").onclick = () => {
+    tr.remove();
+    reindex("#avoidTable");
+  };
+  tbody.appendChild(tr);
+  reindex("#avoidTable");
+}
+
+function gvcnNoRestFromInput() {
+  const v = document.getElementById("inGvcnNoRest").value.trim();
+  if (!v) return [];
+  return v.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 0);
+}
+function listFromInput(id) {
+  const v = document.getElementById(id).value.trim();
+  if (!v) return [];
+  return v.split(",").map((s) => s.trim()).filter(Boolean);
+}
+function gapSubjectsFromInput() {
+  const v = document.getElementById("inGapSubjects").value.trim();
+  const map = {};
+  if (!v) return map;
+  v.split(",").forEach((part) => {
+    const m = part.split(":");
+    if (m.length === 2 && m[0].trim() && Number.isInteger(Number(m[1]))) map[m[0].trim().toUpperCase()] = Number(m[1]);
+  });
+  return map;
+}
+
+// ===================== Doc TOAN BO cau hinh cap dang active tu DOM vao object =====================
+function readActiveCapFromDOM() {
+  const c = cap();
+  c.classes = classRowsFromTable();
+  c.raw = pcRowsFromTable();
+  c.homeroom = homeroomRowsFromTable();
+  c.roles = rolesRowsFromTable();
+  c.fixedBusyBuoi = fixedBusyRowsFromTable();
+  const room = sharedRoomRowsFromTable();
+  c.rules.sharedRoomSubjects = room.subjects;
+  c.roomCapacity = room.cap;
+  c.grid.soNgay = Number(document.getElementById("gSoNgay").value) || 5;
+  c.grid.tietSang = Number(document.getElementById("gTietSang").value) || 0;
+  c.grid.tietChieu = Number(document.getElementById("gTietChieu").value) || 0;
+  c.grid.ngoaiLe = ngoaiLeFromTable();
+  c.rules.oneTietPerDaySubjects = listFromInput("inOneTiet").map((s) => s.toUpperCase());
+  c.rules.minDaysApartSubjects = gapSubjectsFromInput();
+  c.rules.afternoonOnlySubjects = listFromInput("inAfternoon").map((s) => s.toUpperCase());
+  c.rules.avoidSlots = avoidRowsFromTable();
+  c.rules.shlEnabled = document.getElementById("chkSHL").checked;
+  c.rules.choCoDauTuan = document.getElementById("chkChaoCo").checked;
+  c.rules.gvcnNoRestBuoi = gvcnNoRestFromInput();
+  // subjectName/teacherFull: suy ra tu du lieu da nhap (de chu thich hien thi ro rang), giu
+  // ten cu neu da co, map ma GV/mon con lai hien thi nguyen ma neu chua co ten rieng.
+}
+
+// ===================== Ve lai toan bo giao dien cua 1 cap len DOM (khi tao trang / doi tab) =====================
+function renderActiveCapToDOM() {
+  const c = cap();
+  document.getElementById("classTable").innerHTML = "";
+  (c.classes || []).forEach((cl) => addClassRow(cl));
+  document.getElementById("pcTable").innerHTML = "";
+  (c.raw || []).forEach((r) => addRow(r[0], r[1], r[2], r[3]));
+  document.getElementById("gvcnTable").innerHTML = "";
+  Object.entries(c.homeroom || {}).forEach(([lop, gv]) => addGvcnRow(lop, gv));
+  document.getElementById("rolesTable").innerHTML = "";
+  Object.entries(c.roles || {}).forEach(([gv, r]) => addRolesRow(gv, r));
+  document.getElementById("busyTable").innerHTML = "";
+  Object.entries(c.fixedBusyBuoi || {}).forEach(([gv, b]) => addBusyRow(gv, b));
+
+  document.getElementById("gSoNgay").value = c.grid.soNgay || 5;
+  document.getElementById("gTietSang").value = c.grid.tietSang ?? 4;
+  document.getElementById("gTietChieu").value = c.grid.tietChieu ?? 0;
+  document.getElementById("roomTable").innerHTML = "";
+  (c.rules.sharedRoomSubjects || []).forEach((mon) => addRoomRow(mon, (c.roomCapacity || {})[mon] || 1));
+  document.getElementById("ngoaiLeTable").innerHTML = "";
+  Object.entries(c.grid.ngoaiLe || {}).forEach(([ngay, ov]) => addNgoaiLeRow(Number(ngay), ov.sang, ov.chieu));
+  document.getElementById("inOneTiet").value = (c.rules.oneTietPerDaySubjects || []).join(",");
+  document.getElementById("inGapSubjects").value = Object.entries(c.rules.minDaysApartSubjects || {}).map(([k, v]) => `${k}:${v}`).join(",");
+  document.getElementById("inAfternoon").value = (c.rules.afternoonOnlySubjects || []).join(",");
+  document.getElementById("avoidTable").innerHTML = "";
+  Object.entries(c.rules.avoidSlots || {}).forEach(([mon, arr]) => arr.forEach((a) => addAvoidRow(mon, a.day, a.ca, a.periodInCa)));
+  document.getElementById("chkSHL").checked = !!c.rules.shlEnabled;
+  document.getElementById("chkChaoCo").checked = !!c.rules.choCoDauTuan;
+  document.getElementById("inGvcnNoRest").value = (c.rules.gvcnNoRestBuoi || []).join(",");
+
+  document.getElementById("capTitle").textContent = `Cấu hình: ${c.ten}`;
+  renderTeacherLegend();
+  renderSubjectLegend();
+  initSelectors();
+  const lr = lastResultByCap[c.id];
+  document.getElementById("resultCard").style.display = lr ? "" : "none";
+  document.getElementById("btnExport").disabled = !lr;
+  if (lr) {
+    document.getElementById("status").innerHTML = lr.statusHtml || "";
+    document.getElementById("violBox").innerHTML = lr.violHtml || "";
+    document.getElementById("selClass").value = (c.classes || [])[0] || "";
+    if ((c.classes || []).length) renderClassGrid(c.classes[0]);
+  } else {
+    document.getElementById("gridHost").innerHTML = "";
+  }
+  applySearch();
+}
+
+function switchTab(idx) {
+  readActiveCapFromDOM();
+  activeIdx = idx;
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  renderActiveCapToDOM();
+}
+
+// ===================== Chu thich =====================
+function renderSubjectLegend() {
+  const c = cap();
+  const sb = document.querySelector("#subjLegend tbody");
+  sb.innerHTML = "";
+  for (const [k, v] of Object.entries(c.subjectName || {})) sb.insertAdjacentHTML("beforeend", `<tr><td>${k}</td><td>${v}</td></tr>`);
+  const subjInRaw = new Set((c.raw || []).map((r) => r[1]));
+  subjInRaw.forEach((k) => {
+    if (!(c.subjectName || {})[k]) sb.insertAdjacentHTML("beforeend", `<tr><td>${k}</td><td><i>(chưa đặt tên môn)</i></td></tr>`);
+  });
+  if (c.rules.shlEnabled) sb.insertAdjacentHTML("beforeend", `<tr><td>SHL</td><td>Sinh hoạt lớp (cố định cuối tuần, luôn do GVCN dạy)</td></tr>`);
+  if (c.rules.choCoDauTuan) sb.insertAdjacentHTML("beforeend", `<tr><td>CHAOCO</td><td>Chào cờ (cố định đầu tuần, toàn trường)</td></tr>`);
+}
+function renderTeacherLegend() {
+  const c = cap();
+  const roles = rolesRowsFromTable.length ? c.roles : c.roles; // giu nguyen tu state (da doc o readActiveCapFromDOM khi can)
+  const tb = document.querySelector("#teacherLegend tbody");
+  tb.innerHTML = "";
+  const teacherSet = new Set(Object.keys(c.teacherFull || {}));
+  (c.raw || []).forEach((r) => teacherSet.add(r[0]));
+  Array.from(teacherSet)
+    .sort()
+    .forEach((k) => {
+      const v = (c.teacherFull || {})[k] || k;
+      const rs = (c.roles || {})[k] || [];
+      const tag = rs.length ? " [" + rs.map((r) => ROLE_LABELS[r] || r).join(", ") + "]" : "";
+      tb.insertAdjacentHTML("beforeend", `<tr><td>${k}</td><td>${v}${tag}</td></tr>`);
+    });
+}
+
+function initSelectors() {
+  const c = cap();
+  const selClass = document.getElementById("selClass");
+  selClass.innerHTML = "";
+  (c.classes || []).forEach((cl) => selClass.insertAdjacentHTML("beforeend", `<option value="${cl}">Lớp ${cl}</option>`));
+  const selTeacher = document.getElementById("selTeacher");
+  selTeacher.innerHTML = `<option value="">— Chọn giáo viên —</option>`;
+  const teacherSet = new Set(Object.keys(c.teacherFull || {}));
+  (c.raw || []).forEach((r) => teacherSet.add(r[0]));
+  Array.from(teacherSet)
+    .sort((a, b) => ((c.teacherFull || {})[a] || a).localeCompare((c.teacherFull || {})[b] || b, "vi"))
+    .forEach((t) => selTeacher.insertAdjacentHTML("beforeend", `<option value="${t}">${(c.teacherFull || {})[t] || t}</option>`));
+  selClass.onchange = () => {
+    selTeacher.value = "";
+    renderClassGrid(selClass.value);
+  };
+  selTeacher.onchange = () => {
+    selClass.value = "";
+    renderTeacherGrid(selTeacher.value);
+  };
+}
+
+// Vi tri (periodInCa) ngay SAU tiet thuc te CUOI CUNG cua (day,ca) do - day la vi tri hien
+// thi "Sinh hoat lop" (tiet ao, khong nam trong SLOTS schedulable) khi no roi vao buoi nay.
+function shlDisplayPos(SLOTS, day, ca) {
+  let maxK = 0;
+  SLOTS.forEach((s) => {
+    if (s.day === day && s.ca === ca && s.periodInCa > maxK) maxK = s.periodInCa;
+  });
+  return maxK + 1;
+}
+
+// So tiet THUC (schedulable) cua 1 (ngay,buoi).
+function realCountFor(SLOTS, day, ca) {
+  let n = 0;
+  SLOTS.forEach((s) => {
+    if (s.day === day && s.ca === ca) n++;
+  });
+  return n;
+}
+
+// Ke hoach hien thi 1 o luoi tai vi tri hang k cua (ngay,buoi):
+//  - "chaoco": o ao dau tuan (luon o HANG DAU TIEN cua sang Thu 2 khi bat "Chao co dau tuan")
+//  - "shl"   : o ao Sinh hoat lop (luon o HANG CUOI CUNG cua chieu ngay cuoi tuan khi bat SHL)
+//  - "real"  : o tiet THUC, tra ve periodInCa thuc de tra cuu byKey
+//  - "none"  : khong co gi (ngay/buoi do khong hoc den hang nay)
+// Chao co LAM LECH vi tri cac tiet thuc con lai xuong 1 hang (vi no chiem hang dau), khac SHL
+// (chi them vao CUOI, khong lam lech cac tiet truoc do).
+function cellPlanFor(SLOTS, day, ca, k, soNgay, choCoDauTuan, shlEnabled) {
+  if (choCoDauTuan && day === 0 && ca === "S") {
+    if (k === 1) return { kind: "chaoco" };
+    const real = k - 1;
+    if (real <= realCountFor(SLOTS, day, ca)) return { kind: "real", periodInCa: real };
+    return { kind: "none" };
+  }
+  if (k <= realCountFor(SLOTS, day, ca)) return { kind: "real", periodInCa: k };
+  if (shlEnabled && day === soNgay - 1 && ca === "C" && k === shlDisplayPos(SLOTS, day, ca)) return { kind: "shl" };
+  return { kind: "none" };
+}
+
+// So hang hien thi can cho 1 (ngay,buoi), ke ca o ao Chao co/SHL neu co.
+function displayCountFor(SLOTS, day, ca, soNgay, choCoDauTuan, shlEnabled) {
+  let n = realCountFor(SLOTS, day, ca);
+  if (choCoDauTuan && day === 0 && ca === "S") n += 1;
+  if (shlEnabled && day === soNgay - 1 && ca === "C") n += 1;
+  return n;
+}
+
+function gridHeaderHtml(lr) {
+  const soNgay = lr.gridInfo.soNgay;
+  return `<tr><th>Buổi \\ Thứ</th>${TKBEngine3.dayLabels(soNgay).map((d) => `<th>${d}</th>`).join("")}</tr>`;
+}
+
+function renderClassGrid(cls) {
+  const c = cap();
+  const lr = lastResultByCap[c.id];
+  if (!lr || !cls) return;
+  const { instances, assign, SLOTS, gridInfo, rules, homeroom } = lr;
+  const soNgay = gridInfo.soNgay;
+  const choCoDauTuan = !!lr.choCoDauTuan;
+  const maxSang = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "S", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const maxChieu = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "C", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const byKey = {};
+  instances.forEach((inst, i) => {
+    if (inst.cls !== cls) return;
+    const s = SLOTS[assign[i]];
+    byKey[`${s.day}_${s.ca}_${s.periodInCa}`] = inst;
+  });
+  const shlT = homeroom[cls];
+  let html = `<table class="grid"><thead>${gridHeaderHtml(lr)}</thead><tbody>`;
+  function row(ca, maxN, label) {
+    for (let k = 1; k <= maxN; k++) {
+      html += `<tr><td><b>${label} ${k}</b></td>`;
+      for (let d = 0; d < soNgay; d++) {
+        const plan = cellPlanFor(SLOTS, d, ca, k, soNgay, choCoDauTuan, rules.shlEnabled);
+        if (plan.kind === "none") {
+          html += `<td style="color:#bbb;text-align:center;">&mdash;</td>`;
+          continue;
+        }
+        if (plan.kind === "chaoco") {
+          html += `<td class="fixed">Chào cờ<br>(Toàn trường)</td>`;
+          continue;
+        }
+        if (plan.kind === "shl") {
+          html += `<td class="fixed">Sinh hoạt lớp<br>(${c.teacherFull[shlT] || shlT || "?"})</td>`;
+          continue;
+        }
+        const inst = byKey[`${d}_${ca}_${plan.periodInCa}`];
+        const cls2 = ca === "S" ? "morning" : "afternoon";
+        if (inst) {
+          html += `<td class="${cls2}">${c.subjectName[inst.subj] || inst.subj}<br>(${c.teacherFull[inst.teacher] || inst.teacher})</td>`;
+        } else {
+          html += `<td class="${cls2}"></td>`;
+        }
+      }
+      html += "</tr>";
+    }
+  }
+  row("S", maxSang, "Sáng - Tiết");
+  row("C", maxChieu, "Chiều - Tiết");
+  html += "</tbody></table>";
+  document.getElementById("gridHost").innerHTML = html;
+}
+
+function renderTeacherGrid(teacher) {
+  const c = cap();
+  const lr = lastResultByCap[c.id];
+  if (!lr || !teacher) return;
+  const { instances, assign, SLOTS, gridInfo, rules, homeroom, fixedBusyBuoi } = lr;
+  const soNgay = gridInfo.soNgay;
+  const choCoDauTuan = !!lr.choCoDauTuan;
+  const maxSang = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "S", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const maxChieu = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "C", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const byKey = {};
+  instances.forEach((inst, i) => {
+    if (inst.teacher !== teacher) return;
+    const s = SLOTS[assign[i]];
+    byKey[`${s.day}_${s.ca}_${s.periodInCa}`] = inst;
+  });
+  const shlClasses = Object.keys(homeroom).filter((cl) => homeroom[cl] === teacher);
+  const busyArr = (fixedBusyBuoi && fixedBusyBuoi[teacher]) || [];
+  const busySet = new Set(busyArr);
+  let html = `<table class="grid"><thead>${gridHeaderHtml(lr)}</thead><tbody>`;
+  function row(ca, maxN, label) {
+    for (let k = 1; k <= maxN; k++) {
+      html += `<tr><td><b>${label} ${k}</b></td>`;
+      for (let d = 0; d < soNgay; d++) {
+        const plan = cellPlanFor(SLOTS, d, ca, k, soNgay, choCoDauTuan, rules.shlEnabled);
+        const buoi = 2 * d + (ca === "S" ? 0 : 1);
+        if (plan.kind === "none") {
+          html += `<td style="color:#bbb;text-align:center;">&mdash;</td>`;
+          continue;
+        }
+        if (plan.kind === "chaoco") {
+          html += `<td class="fixed">Chào cờ</td>`;
+          continue;
+        }
+        if (plan.kind === "shl") {
+          html += shlClasses.length ? `<td class="fixed">Sinh hoạt lớp<br>(Lớp ${shlClasses.join(",")})</td>` : `<td style="color:#bbb;text-align:center;">&mdash;</td>`;
+          continue;
+        }
+        if (busySet.has(buoi)) {
+          html += `<td class="fixed">Bận cố định<br>nơi khác</td>`;
+          continue;
+        }
+        const inst = byKey[`${d}_${ca}_${plan.periodInCa}`];
+        const cls2 = ca === "S" ? "morning" : "afternoon";
+        html += inst ? `<td class="${cls2}">${c.subjectName[inst.subj] || inst.subj}<br>(Lớp ${inst.cls})</td>` : `<td class="${cls2}"></td>`;
+      }
+      html += "</tr>";
+    }
+  }
+  row("S", maxSang, "Sáng - Tiết");
+  row("C", maxChieu, "Chiều - Tiết");
+  html += "</tbody></table>";
+  document.getElementById("gridHost").innerHTML = html;
+}
+
+function runSchedule() {
+  readActiveCapFromDOM();
+  const c = cap();
+  const statusEl = document.getElementById("status");
+  const violBox = document.getElementById("violBox");
+  statusEl.innerHTML = `Đang xếp lịch cho <b>${c.ten}</b> (tối ưu kỹ, có thể mất 15-20 giây)...`;
+  violBox.innerHTML = "";
+  document.getElementById("btnRun").disabled = true;
+  setTimeout(() => {
+    const roles = c.roles || {};
+    const bghTeachers = Object.keys(roles).filter((t) => roles[t].includes("BGH"));
+    const doiStaffTeachers = Object.keys(roles).filter((t) => roles[t].includes("TPT_DOI"));
+    const priorityRestTeachers = Object.keys(roles).filter((t) => roles[t].some((r) => ["TTCM", "TPCM", "UU_TIEN_NGHI"].includes(r)));
+
+    const t0 = performance.now();
+    const result = TKBEngine3.scheduleCap(c.raw, c.homeroom, c.classes, c.grid, { ...c.rules, roomCapacity: c.roomCapacity, fixedBusyBuoi: c.fixedBusyBuoi }, {
+      timeBudgetMs: 20000,
+      priorityRestTeachers,
+      doiStaffTeachers,
+      bghTeachers,
+    });
+    const ms = Math.round(performance.now() - t0);
+    document.getElementById("btnRun").disabled = false;
+
+    let lines = [];
+    if (result.warnings.length) {
+      lines.push('<span class="bad">CẢNH BÁO DỮ LIỆU:</span>');
+      result.warnings.forEach((w) => lines.push("- " + w));
+    }
+    if (result.totalsProblems.length) {
+      lines.push(`<span class="warn">Các lớp lệch ${result.totalsProblems[0].expect} tiết/tuần (kiểm tra lại số liệu):</span>`);
+      result.totalsProblems.forEach((p) => lines.push(`- Lớp ${p.cls}: ${p.total} tiết (cần ${p.expect})`));
+    }
+    if (!c.classes || !c.classes.length) {
+      lines.push('<span class="bad">Cấp học này chưa có lớp nào — hãy thêm lớp ở Bảng Danh sách lớp.</span>');
+    }
+    if (!result.best) {
+      statusEl.innerHTML = lines
+        .concat(['<span class="bad">KHÔNG tìm được phương án xếp lịch hợp lệ. Vui lòng kiểm tra lại các bảng cấu hình (có thể thiếu/dư tiết, hoặc mâu thuẫn về số lớp).</span>'])
+        .join("<br>");
+      lastResultByCap[c.id] = null;
+      document.getElementById("resultCard").style.display = "none";
+      document.getElementById("btnExport").disabled = true;
+      return;
+    }
+    const ev = result.best.ev;
+    const hardOk = ev.violations.length === 0;
+    lines.push(`Đã thử ${result.attempts} phương án trong ${ms}ms.`);
+    lines.push(`Gom tiết cùng khối cùng buổi: ${ev.clusterOk}/${ev.clusterTotal}.`);
+    lines.push(
+      hardOk
+        ? '<span class="ok">Tất cả ràng buộc mềm (nghỉ ≥2 buổi, GVCN, BGH) đều đạt!</span>'
+        : '<span class="warn">Còn một số ràng buộc mềm CHƯA đạt - xem cảnh báo bên dưới.</span>'
+    );
+    const statusHtml = lines.join("<br>");
+    let violHtml = "";
+    if (ev.violations.length) {
+      violHtml =
+        '<div class="viol"><b>Cảnh báo cần kiểm tra lại (ràng buộc mềm):</b><ul>' +
+        ev.violations.map((v) => `<li>${v}</li>`).join("") +
+        "</ul>Đây là kết quả tốt nhất tìm được trong thời gian cho phép. Bạn có thể bấm 'Xếp lịch' lại để thử một phương án khác.</div>";
+    }
+    statusEl.innerHTML = statusHtml;
+    violBox.innerHTML = violHtml;
+
+    lastResultByCap[c.id] = {
+      instances: result.instances,
+      assign: result.best.assign,
+      SLOTS: result.SLOTS,
+      NBUOI: result.NBUOI,
+      gridInfo: result.gridInfo,
+      rules: result.rules,
+      homeroom: c.homeroom,
+      fixedBusyBuoi: c.fixedBusyBuoi,
+      roomCapacity: c.roomCapacity,
+      teacherFull: c.teacherFull,
+      subjectName: c.subjectName,
+      choCoDauTuan: !!c.rules.choCoDauTuan,
+      statusHtml,
+      violHtml,
+    };
+    renderTeacherLegend();
+    document.getElementById("resultCard").style.display = "";
+    document.getElementById("btnExport").disabled = false;
+    initSelectors();
+    if (c.classes && c.classes.length) {
+      document.getElementById("selClass").value = c.classes[0];
+      renderClassGrid(c.classes[0]);
+    }
+    applySearch();
+  }, 50);
+}
+
+function cellPlain(c, inst) {
+  if (!inst) return "";
+  return `${c.subjectName[inst.subj] || inst.subj} (${c.teacherFull[inst.teacher] || inst.teacher})`;
+}
+
+function buildExportSheets() {
+  const c = cap();
+  const lr = lastResultByCap[c.id];
+  if (!lr) return [];
+  const { instances, assign, SLOTS, gridInfo, rules, homeroom, fixedBusyBuoi } = lr;
+  const soNgay = gridInfo.soNgay;
+  const choCoDauTuan = !!lr.choCoDauTuan;
+  const dayLabels = TKBEngine3.dayLabels(soNgay);
+  const maxSang = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "S", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const maxChieu = Math.max(1, ...Array.from({ length: soNgay }, (_, d) => displayCountFor(SLOTS, d, "C", soNgay, choCoDauTuan, rules.shlEnabled)));
+  const sheets = [];
+  const colWidths = [60, ...dayLabels.map(() => 150)];
+
+  for (const cls of c.classes || []) {
+    const byKey = {};
+    instances.forEach((inst, i) => {
+      if (inst.cls !== cls) return;
+      const s = SLOTS[assign[i]];
+      byKey[`${s.day}_${s.ca}_${s.periodInCa}`] = inst;
+    });
+    const shlT = homeroom[cls];
+    const rows = [];
+    rows.push([{ v: `THỜI KHÓA BIỂU LỚP ${cls} (${c.ten}) - GVCN: ${c.teacherFull[shlT] || shlT || ""}`, bold: true }]);
+    rows.push([{ v: "Buổi", bold: true }, ...dayLabels.map((d) => ({ v: d, bold: true }))]);
+    function addBlock(ca, maxN, label) {
+      for (let k = 1; k <= maxN; k++) {
+        const r = [{ v: `${label} ${k}`, bold: true }];
+        for (let d = 0; d < soNgay; d++) {
+          const plan = cellPlanFor(SLOTS, d, ca, k, soNgay, choCoDauTuan, rules.shlEnabled);
+          if (plan.kind === "chaoco") r.push({ v: "Chào cờ (toàn trường)", wrap: true });
+          else if (plan.kind === "shl") r.push({ v: `Sinh hoạt lớp (${c.teacherFull[shlT] || shlT || ""})`, wrap: true });
+          else if (plan.kind === "none") r.push("-");
+          else r.push({ v: cellPlain(c, byKey[`${d}_${ca}_${plan.periodInCa}`]), wrap: true });
+        }
+        rows.push(r);
+      }
+    }
+    addBlock("S", maxSang, "Sáng-Tiết");
+    addBlock("C", maxChieu, "Chiều-Tiết");
+    sheets.push({ name: `${c.id} Lớp ${cls}`.slice(0, 31), rows, colWidths });
+  }
+
+  const teacherSet = new Set(Object.keys(c.teacherFull || {}));
+  (c.raw || []).forEach((r) => teacherSet.add(r[0]));
+  for (const teacher of teacherSet) {
+    const byKey = {};
+    instances.forEach((inst, i) => {
+      if (inst.teacher !== teacher) return;
+      const s = SLOTS[assign[i]];
+      byKey[`${s.day}_${s.ca}_${s.periodInCa}`] = inst;
+    });
+    const shlClasses = Object.keys(homeroom).filter((cl) => homeroom[cl] === teacher);
+    const busyArr = (fixedBusyBuoi && fixedBusyBuoi[teacher]) || [];
+    const busySet = new Set(busyArr);
+    const rows = [];
+    rows.push([{ v: `LỊCH DẠY - ${c.teacherFull[teacher] || teacher} (${c.ten})`, bold: true }]);
+    rows.push([{ v: "Buổi", bold: true }, ...dayLabels.map((d) => ({ v: d, bold: true }))]);
+    function addBlock(ca, maxN, label) {
+      for (let k = 1; k <= maxN; k++) {
+        const r = [{ v: `${label} ${k}`, bold: true }];
+        for (let d = 0; d < soNgay; d++) {
+          const plan = cellPlanFor(SLOTS, d, ca, k, soNgay, choCoDauTuan, rules.shlEnabled);
+          const buoi = 2 * d + (ca === "S" ? 0 : 1);
+          if (plan.kind === "chaoco") {
+            r.push("Chào cờ");
+          } else if (plan.kind === "shl") {
+            r.push(shlClasses.length ? { v: `Sinh hoạt lớp (Lớp ${shlClasses.join(",")})`, wrap: true } : "-");
+          } else if (plan.kind === "none") {
+            r.push("-");
+          } else if (busySet.has(buoi)) {
+            r.push({ v: "Bận cố định nơi khác", wrap: true });
+          } else {
+            const inst = byKey[`${d}_${ca}_${plan.periodInCa}`];
+            r.push({ v: inst ? `${c.subjectName[inst.subj] || inst.subj} (Lớp ${inst.cls})` : "", wrap: true });
+          }
+        }
+        rows.push(r);
+      }
+    }
+    addBlock("S", maxSang, "Sáng-Tiết");
+    addBlock("C", maxChieu, "Chiều-Tiết");
+    sheets.push({ name: `${c.id} GV ${(c.teacherFull[teacher] || teacher)}`.slice(0, 31), rows, colWidths });
+  }
+  return sheets;
+}
+
+document.getElementById("btnAddClassRow").onclick = () => addClassRow("");
+document.getElementById("btnAddRow").onclick = () => addRow("", "", "", "");
+document.getElementById("btnAddGvcnRow").onclick = () => addGvcnRow("", "");
+document.getElementById("btnAddRolesRow").onclick = () => addRolesRow("", []);
+document.getElementById("btnAddBusyRow").onclick = () => addBusyRow("", []);
+document.getElementById("btnAddRoomRow").onclick = () => addRoomRow("", 1);
+document.getElementById("btnAddNgoaiLeRow").onclick = () => addNgoaiLeRow(0, "", "");
+document.getElementById("btnAddAvoidRow").onclick = () => addAvoidRow("", 0, "S", 1);
+document.getElementById("btnRun").onclick = runSchedule;
+document.getElementById("btnExport").onclick = () => {
+  const sheets = buildExportSheets();
+  if (!sheets.length) return;
+  XlsExport.downloadWorkbook(sheets, `TKB_${cap().id}.xls`);
+};
+document.getElementById("btnExportAll").onclick = () => {
+  readActiveCapFromDOM();
+  let allSheets = [];
+  CAPS.forEach((c, i) => {
+    const savedActive = activeIdx;
+    activeIdx = i;
+    if (lastResultByCap[c.id]) allSheets = allSheets.concat(buildExportSheets());
+    activeIdx = savedActive;
+  });
+  if (!allSheets.length) {
+    alert("Chưa có cấp học nào được xếp lịch xong. Hãy bấm 'Xếp lịch' ở từng cấp trước.");
+    return;
+  }
+  XlsExport.downloadWorkbook(allSheets, "TKB_TatCaCap.xls");
+};
+document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+  btn.onclick = () => switchTab(i);
+});
+document.getElementById("chkChaoCo").onchange = (e) => {
+  // Tien ich: tu dong giam 1 tiet sang Thu 2 khi bat "Chao co dau tuan", khoi phuc khi tat.
+  const sangT2 = document.querySelector('#ngoaiLeTable tr td select.nl-ngay');
+  const tietSang = Number(document.getElementById("gTietSang").value) || 0;
+  // tim dong ngoaiLe cho ngay 0 (Thu 2), neu chua co thi tao moi
+  let row0 = null;
+  document.querySelectorAll("#ngoaiLeTable tr").forEach((tr) => {
+    if (Number(tr.querySelector(".nl-ngay").value) === 0) row0 = tr;
+  });
+  if (e.target.checked) {
+    if (!row0) {
+      addNgoaiLeRow(0, Math.max(0, tietSang - 1), "");
+    } else {
+      row0.querySelector(".nl-sang").value = Math.max(0, tietSang - 1);
+    }
+  } else if (row0) {
+    row0.querySelector(".nl-sang").value = "";
+  }
+};
+
+renderActiveCapToDOM();
+
+// ===================== Tim kiem TONG HOP kieu LOC (an het, chi hien muc khop) =====================
+// Khac ban v2 (chi to vang): ban v3 AN HOAN TOAN dong/cot/o KHONG khop tu khoa, chi con lai
+// nhung dong/o thuc su khop - de nguoi dung tim nhanh trong du lieu lon (nhieu cap/nhieu lop).
+function stripDiacritics(s) {
+  return (s || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
+function clearFilter() {
+  document.querySelectorAll(".flt-hidden").forEach((el) => el.classList.remove("flt-hidden"));
+  document.querySelectorAll(".flt-cell-hidden").forEach((el) => {
+    el.classList.remove("flt-cell-hidden");
+    if (el.dataset.origHtml !== undefined) {
+      el.innerHTML = el.dataset.origHtml;
+      delete el.dataset.origHtml;
+    }
+  });
+}
+
+function applySearch() {
+  const box = document.getElementById("searchBox");
+  const countEl = document.getElementById("searchCount");
+  if (!box) return;
+  // Loc trong gridHost se TU NO lam thay doi noi dung gridHost (xoa/khoi phuc innerHTML cua
+  // o), nen phai TAM NGAT MutationObserver trong luc nay - neu khong, moi thay doi do se lai
+  // kich hoat observer goi applySearch() lan nua -> vong lap vo han, treo trang.
+  if (gridObserver) gridObserver.disconnect();
+  try {
+    applySearchInner(box, countEl);
+  } finally {
+    if (gridObserver) gridObserver.observe(document.getElementById("gridHost"), { childList: true, subtree: true });
+  }
+}
+function applySearchInner(box, countEl) {
+  const raw = box.value.trim();
+  clearFilter();
+  if (!raw) {
+    countEl.textContent = "";
+    return;
+  }
+  const q = stripDiacritics(raw);
+  const c = cap();
+  let matchCount = 0;
+
+  // 1) Cac bang cau hinh (bao gom ca bang lop, phan cong, GVCN, vai tro, ban co dinh, phong
+  // dung chung): AN CA DONG neu khong khop. Voi o ma GV/mon, doi chieu them ten day du.
+  ["#classTable", "#pcTable", "#gvcnTable", "#rolesTable", "#busyTable", "#roomTable"].forEach((sel) => {
+    document.querySelectorAll(`${sel} tr`).forEach((tr) => {
+      const parts = [];
+      tr.querySelectorAll("input, select").forEach((inp) => {
+        const v = inp.value;
+        if (!v) return;
+        parts.push(v);
+        if (inp.classList.contains("c-gv") || inp.classList.contains("h-gv") || inp.classList.contains("r-gv") || inp.classList.contains("b-gv")) {
+          if (c.teacherFull[v]) parts.push(c.teacherFull[v]);
+        }
+        if (inp.classList.contains("c-mon") || inp.classList.contains("ro-mon")) {
+          if (c.subjectName[v]) parts.push(c.subjectName[v]);
+        }
+      });
+      const text = stripDiacritics(parts.join(" "));
+      if (text && text.includes(q)) {
+        matchCount++;
+      } else {
+        tr.classList.add("flt-hidden");
+      }
+    });
+  });
+
+  // 2) Bang ket qua lich (neu da xep): AN NOI DUNG cac O khong khop (giu khung bang), chi
+  // CON LAI noi dung o thuc su khop voi tu khoa. Ho tro tu khoa dac biet:
+  //    - so 1..N hoac "tiet N" -> giu lai hang Tiet N (ca sang/chieu neu trung so)
+  //    - "sang"/"chieu" -> giu lai toan bo khoi sang / chieu
+  //    - "thu 2".."thu 7" -> giu lai cot ngay do
+  //    - con lai: so sanh truc tiep voi noi dung tung o
+  const gridTable = document.querySelector("#gridHost table");
+  if (gridTable) {
+    const periodMatch = raw.match(/^\s*(?:ti[eế]t)?\s*(\d+)\s*$/i);
+    const wantPeriod = periodMatch ? Number(periodMatch[1]) : null;
+    const wantMorning = /\bsang\b/.test(q);
+    const wantAfternoon = /\bchieu\b/.test(q);
+    const dayMatch = q.match(/\bthu\s*([2-7])\b/);
+    const wantDayIdx = dayMatch ? Number(dayMatch[1]) - 2 : null;
+
+    gridTable.querySelectorAll("tbody tr").forEach((tr) => {
+      const rowLabel = tr.querySelector("td")?.textContent || "";
+      const rowIsAfternoon = /chiều/i.test(rowLabel);
+      const rowPeriodMatch = rowLabel.match(/(\d+)\s*$/);
+      const rowPeriod = rowPeriodMatch ? Number(rowPeriodMatch[1]) : null;
+      tr.querySelectorAll("td").forEach((td, colIdx) => {
+        if (colIdx === 0) return;
+        const dayIdx = colIdx - 1;
+        let hit = false;
+        const cellText = stripDiacritics(td.textContent);
+        if (q.length >= 2 && cellText && cellText.includes(q)) hit = true;
+        if (wantPeriod !== null && rowPeriod === wantPeriod) hit = true;
+        if (wantDayIdx !== null && dayIdx === wantDayIdx) hit = true;
+        if (wantMorning && !rowIsAfternoon) hit = true;
+        if (wantAfternoon && rowIsAfternoon) hit = true;
+        if (hit && cellText) {
+          matchCount++;
+        } else {
+          if (td.dataset.origHtml === undefined) td.dataset.origHtml = td.innerHTML;
+          td.classList.add("flt-cell-hidden");
+          td.innerHTML = "";
+        }
+      });
+    });
+  }
+
+  countEl.textContent = matchCount ? `Tìm thấy ${matchCount} kết quả khớp "${raw}" (các mục khác đã được ẩn bớt).` : `Không tìm thấy kết quả nào khớp "${raw}".`;
+}
+
+document.getElementById("searchBox").addEventListener("input", applySearch);
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "searchBox" && e.target.closest("#classTable, #pcTable, #gvcnTable, #rolesTable, #busyTable, #roomTable, #ngoaiLeTable, #avoidTable")) applySearch();
+});
+gridObserver = new MutationObserver(() => applySearch());
+gridObserver.observe(document.getElementById("gridHost"), { childList: true, subtree: true });
+
+</script>
+</body>
+</html>
