@@ -99,11 +99,15 @@ khác).
 ### Bước 4 — Kiểm tra trước khi giao
 
 Mở thử file `--out` vừa tạo (nếu có công cụ xem trình duyệt/HTML trong phiên
-làm việc), bấm "Xếp lịch cho cấp đang chọn", chờ khoảng 15-20 giây, kiểm tra
-không có lỗi và bảng kết quả hiện ra hợp lý. Nếu không mở được trình duyệt
-trong phiên làm việc, giao file luôn cho người dùng và nói rõ cách họ tự kiểm
-tra (mở file, bấm "Xếp lịch", xem phần "Kết quả" và mục cảnh báo ràng buộc nếu
-có).
+làm việc), bấm "Xếp lịch cho cấp đang chọn", chờ khoảng 15-25 giây (dữ liệu
+khó có thể tự thử thêm tới ~90 giây vì "≥2 buổi nghỉ/GV" được xử lý gần như
+ràng buộc cứng), kiểm tra không có lỗi và bảng kết quả hiện ra hợp lý. Nếu
+trạng thái báo CHƯA đạt yêu cầu bắt buộc (≥2 buổi nghỉ) sau khi đã thử tối đa,
+bấm "Xếp lịch" lại 1-2 lần; nếu vẫn không được, khả năng cao do (các) lớp của
+GVCN đang dạy kín hết thời khóa biểu — cân nhắc đổi phân công hoặc báo người
+dùng biết để họ quyết định. Nếu không mở được trình duyệt trong phiên làm
+việc, giao file luôn cho người dùng và nói rõ cách họ tự kiểm tra (mở file,
+bấm "Xếp lịch", xem phần "Kết quả" và mục cảnh báo ràng buộc nếu có).
 
 ### Bước 5 — Giao file
 

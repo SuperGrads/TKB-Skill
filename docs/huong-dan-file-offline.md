@@ -33,8 +33,16 @@ không phải của trường thật nào) để xem giao diện/kết quả tr�
    học/tuần, số tiết sáng/chiều, ngày đặc biệt (Chào cờ, Sinh hoạt lớp), và
    các quy tắc riêng cho môn học (môn 1 tiết/ngày, môn cách ngày, môn dùng
    phòng chung, môn tránh khung giờ cụ thể).
-9. **Nút "Xếp lịch"** — chạy thuật toán (khoảng 15-20 giây), hiển thị trạng
-   thái và cảnh báo vi phạm (nếu có) ngay bên dưới.
+9. **Nút "Xếp lịch"** — chạy thuật toán (thường 15-25 giây). Yêu cầu
+   **"mỗi giáo viên phải có ≥2 buổi nghỉ/tuần" được xử lý gần như ràng buộc
+   cứng**: nếu sau ~25 giây vẫn còn GV vi phạm, công cụ tự động thử thêm
+   (tối đa khoảng 90 giây) để tìm phương án đạt yêu cầu này trước khi dừng.
+   Trạng thái hiển thị rõ 3 mức: (a) đạt hết mọi ràng buộc mềm, (b) đã đạt
+   yêu cầu bắt buộc (≥2 buổi nghỉ) nhưng còn vài điểm mềm khác chưa tối ưu,
+   hoặc (c) — hiếm khi xảy ra, thường do dữ liệu quá chật (lớp dạy kín tất
+   cả các tiết, không đủ GV khác thay) — chưa đạt được yêu cầu bắt buộc dù
+   đã thử tối đa; khi đó nên bấm "Xếp lịch" lại, hoặc phân bổ bớt tiết của
+   GV bị thiếu buổi nghỉ (thường là GVCN) sang GV khác rồi thử lại.
 10. **Bảng kết quả** — xem theo lớp hoặc theo giáo viên, có thể tải Excel
     (.xls) cho 1 cấp hoặc tất cả các cấp đã xếp xong.
 

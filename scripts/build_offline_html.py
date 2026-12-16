@@ -90,8 +90,9 @@ HEAD_TEMPLATE = """<!DOCTYPE html>
   .tabs{display:flex;gap:8px;margin-bottom:10px;}
   .grid td.fixed{background:#E2EFDA;} .grid td.morning{background:#DDEBF7;} .grid td.afternoon{background:#FFF2CC;}
   .grid td{font-size:12.5px; white-space:pre-line;}
-  .viol{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:10px;font-size:13px;color:#8a4b00;}
+  .viol{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:10px;font-size:13px;color:#8a4b00;margin-bottom:8px;}
   .viol li{margin-bottom:3px;}
+  .viol.bad{background:#ffebee;border:1px solid #ef5350;color:#b71c1c;}
   footer{font-size:12px;color:var(--muted);margin-top:30px;}
   details.cfg summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14px;padding:4px 0;}
   #searchBox{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:6px;font-size:14px;}

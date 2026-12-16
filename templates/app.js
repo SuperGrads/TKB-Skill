@@ -581,7 +581,7 @@ function runSchedule() {
   const c = cap();
   const statusEl = document.getElementById("status");
   const violBox = document.getElementById("violBox");
-  statusEl.innerHTML = `Đang xếp lịch cho <b>${c.ten}</b> (tối ưu kỹ, có thể mất 15-20 giây)...`;
+  statusEl.innerHTML = `Đang xếp lịch cho <b>${c.ten}</b> (tối ưu kỹ, thường 15-25 giây; nếu dữ liệu khó có thể thử thêm tới ~90 giây để đảm bảo mọi GV đều có ≥2 buổi nghỉ)...`;
   violBox.innerHTML = "";
   document.getElementById("btnRun").disabled = true;
   setTimeout(() => {
@@ -592,7 +592,8 @@ function runSchedule() {
 
     const t0 = performance.now();
     const result = TKBEngine3.scheduleCap(c.raw, c.homeroom, c.classes, c.grid, { ...c.rules, roomCapacity: c.roomCapacity, fixedBusyBuoi: c.fixedBusyBuoi }, {
-      timeBudgetMs: 20000,
+      timeBudgetMs: 25000,
+      hardTimeBudgetMs: 90000,
       priorityRestTeachers,
       doiStaffTeachers,
       bghTeachers,
@@ -623,20 +624,33 @@ function runSchedule() {
     }
     const ev = result.best.ev;
     const hardOk = ev.violations.length === 0;
+    const restOk = result.restRequirementMet !== false; // GV nao cung >=2 buoi nghi
+    const restViolations = ev.violations.filter((v) => /chỉ có \d+ buổi nghỉ/.test(v));
+    const otherViolations = ev.violations.filter((v) => !/chỉ có \d+ buổi nghỉ/.test(v));
     lines.push(`Đã thử ${result.attempts} phương án trong ${ms}ms.`);
     lines.push(`Gom tiết cùng khối cùng buổi: ${ev.clusterOk}/${ev.clusterTotal}.`);
-    lines.push(
-      hardOk
-        ? '<span class="ok">Tất cả ràng buộc mềm (nghỉ ≥2 buổi, GVCN, BGH) đều đạt!</span>'
-        : '<span class="warn">Còn một số ràng buộc mềm CHƯA đạt - xem cảnh báo bên dưới.</span>'
-    );
+    if (hardOk) {
+      lines.push('<span class="ok">Tất cả ràng buộc mềm (nghỉ ≥2 buổi, GVCN, BGH) đều đạt!</span>');
+    } else if (restOk) {
+      lines.push('<span class="ok">Yêu cầu bắt buộc "mọi GV ≥2 buổi nghỉ" ĐÃ ĐẠT.</span> Còn vài ràng buộc mềm khác chưa tối ưu - xem bên dưới.');
+    } else {
+      lines.push(
+        '<span class="bad">CHƯA ĐẠT yêu cầu bắt buộc: vẫn còn GV có dưới 2 buổi nghỉ/tuần sau khi đã thử tối đa thời gian cho phép.</span> Hãy bấm "Xếp lịch" lại để thử lần nữa, hoặc cân nhắc phân bổ bớt tiết của (các) GV dưới đây sang GV khác (xem cảnh báo bên dưới).'
+      );
+    }
     const statusHtml = lines.join("<br>");
     let violHtml = "";
-    if (ev.violations.length) {
-      violHtml =
-        '<div class="viol"><b>Cảnh báo cần kiểm tra lại (ràng buộc mềm):</b><ul>' +
-        ev.violations.map((v) => `<li>${v}</li>`).join("") +
-        "</ul>Đây là kết quả tốt nhất tìm được trong thời gian cho phép. Bạn có thể bấm 'Xếp lịch' lại để thử một phương án khác.</div>";
+    if (restViolations.length) {
+      violHtml +=
+        '<div class="viol bad"><b>⚠ Vi phạm yêu cầu BẮT BUỘC (≥2 buổi nghỉ/GV):</b><ul>' +
+        restViolations.map((v) => `<li>${v}</li>`).join("") +
+        "</ul></div>";
+    }
+    if (otherViolations.length) {
+      violHtml +=
+        '<div class="viol"><b>Cảnh báo cần kiểm tra lại (ràng buộc mềm khác):</b><ul>' +
+        otherViolations.map((v) => `<li>${v}</li>`).join("") +
+        "</ul>Đây là kết quả tốt nhất tìm được trong thời gian cho phép.</div>";
     }
     statusEl.innerHTML = statusHtml;
     violBox.innerHTML = violHtml;

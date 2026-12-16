@@ -459,10 +459,26 @@
     instances.forEach((inst, i) => (byClass[inst.cls] = byClass[inst.cls] || []).push(i));
     const classKeys = Object.keys(byClass);
     const teacherOwner = buildTeacherSlotOwner(instances, assign);
+    // GV -> danh sach lop ma GV do co day (dung de "huong" buoc nhay cua tim kiem ve
+    // dung GV dang vi pham "≥2 buoi nghi", thay vi chi doi may man tu lay ngau nhien).
+    const teacherClasses = {};
+    instances.forEach((inst, i) => {
+      (teacherClasses[inst.teacher] = teacherClasses[inst.teacher] || new Set()).add(inst.cls);
+    });
+    for (const t in teacherClasses) teacherClasses[t] = Array.from(teacherClasses[t]);
     function scoreOf(a) {
       const ev = evaluate(instances, a, homeroom, clusterGroups, rules, bghTeachers, roomCapacity, SLOTS, NBUOI);
       const bonus = priorityRestBonus(ev.offBuoiMap, priorityTeachers, doiTeachers);
-      return { score: ev.violations.length * 1000 - ev.clusterOk - bonus, ev };
+      // Vi pham "it hon 2 buoi nghi" la YEU CAU BAT BUOC (hard requirement): phat nang
+      // hon nhieu lan so voi cac vi pham khac (vuot phong, GVCN...) de thuat toan luon
+      // uu tien giai quyet no truoc.
+      let restViol = 0,
+        otherViol = 0;
+      for (const v of ev.violations) {
+        if (/chỉ có \d+ buổi nghỉ/.test(v)) restViol++;
+        else otherViol++;
+      }
+      return { score: restViol * 100000 + otherViol * 1000 - ev.clusterOk - bonus, ev, restViol };
     }
     let cur = scoreOf(assign);
     let best = { assign: assign.slice(), ev: cur.ev, score: cur.score };
@@ -475,10 +491,30 @@
       iter++;
       if ((iter & 1023) === 0 && Date.now() - start >= timeBudgetMs) break;
       const T = T0 * Math.pow(Tend / T0, Math.min(1, iter / ANNEAL_ITERS));
-      const cls = classKeys[rand(classKeys.length)];
+      // GV dang vi pham "≥2 buoi nghi" o trang thai hien tai (tinh lai moi vong, re
+      // nen khong dang ke so voi chi phi mo phong annealing).
+      let violTeacher = null;
+      if (cur.restViol > 0 && Math.random() < 0.65) {
+        const violList = [];
+        for (const t in cur.ev.offBuoiMap) if (cur.ev.offBuoiMap[t].size < 2) violList.push(t);
+        if (violList.length) violTeacher = violList[rand(violList.length)];
+      }
+      let cls;
+      if (violTeacher && teacherClasses[violTeacher] && teacherClasses[violTeacher].length) {
+        const cands = teacherClasses[violTeacher];
+        cls = cands[rand(cands.length)];
+      } else {
+        cls = classKeys[rand(classKeys.length)];
+      }
       const idxs = byClass[cls];
       if (idxs.length < 2) continue;
-      const a = idxs[rand(idxs.length)];
+      let a;
+      if (violTeacher) {
+        const teacherIdxs = idxs.filter((i) => instances[i].teacher === violTeacher);
+        a = teacherIdxs.length ? teacherIdxs[rand(teacherIdxs.length)] : idxs[rand(idxs.length)];
+      } else {
+        a = idxs[rand(idxs.length)];
+      }
       let b = idxs[rand(idxs.length)];
       if (a === b) continue;
       const oldA = assign[a],
@@ -563,6 +599,10 @@
   function scheduleCap(raw, homeroom, classesList, grid, rules, opts) {
     opts = opts || {};
     const timeBudgetMs = opts.timeBudgetMs || 20000;
+    // "≥2 buổi nghỉ/GV" la yeu cau BAT BUOC (khong phai toi uu mem): neu sau timeBudgetMs
+    // van con GV vi pham, tiep tuc thu them (restart + anneal co huong) toi da den
+    // hardTimeBudgetMs truoc khi chiu thua va tra ve ket qua tot nhat tim duoc.
+    const hardTimeBudgetMs = Math.max(timeBudgetMs, opts.hardTimeBudgetMs || Math.max(timeBudgetMs * 3, 60000));
     const maxStepsPerAttempt = opts.maxStepsPerAttempt || 300000;
     const priorityTeachers = new Set(opts.priorityRestTeachers || []);
     const doiTeachers = new Set(opts.doiStaffTeachers || []);
@@ -593,25 +633,47 @@
     const start = Date.now();
     let attempts = 0;
     let baseAssign = null;
-    while (!baseAssign && Date.now() - start < timeBudgetMs) {
+    while (!baseAssign && Date.now() - start < hardTimeBudgetMs) {
       attempts++;
       baseAssign = attemptOnce(instances, domains, maxStepsPerAttempt, roomCapacity, fullRules, SLOTS);
     }
     if (!baseAssign) {
       return { instances, best: null, attempts, warnings, totalsProblems, clusterGroups, SLOTS, NBUOI, gridInfo, rules: fullRules };
     }
+    function restAndOtherViol(ev) {
+      let restViol = 0,
+        otherViol = 0;
+      for (const v of ev.violations) {
+        if (/chỉ có \d+ buổi nghỉ/.test(v)) restViol++;
+        else otherViol++;
+      }
+      return { restViol, otherViol };
+    }
     function scoreOf(ev) {
-      return ev.violations.length * 1000 - ev.clusterOk - priorityRestBonus(ev.offBuoiMap, priorityTeachers, doiTeachers);
+      const { restViol, otherViol } = restAndOtherViol(ev);
+      return restViol * 100000 + otherViol * 1000 - ev.clusterOk - priorityRestBonus(ev.offBuoiMap, priorityTeachers, doiTeachers);
     }
     let best = { assign: baseAssign, ev: evaluate(instances, baseAssign, homeroom, clusterGroups, fullRules, bghTeachers, roomCapacity, SLOTS, NBUOI) };
     let bestScore = scoreOf(best.ev);
     function isPerfect(ev) {
       return ev.violations.length === 0 && ev.clusterOk === ev.clusterTotal;
     }
+    function restOk(ev) {
+      return restAndOtherViol(ev).restViol === 0;
+    }
     const RESTART_SLICE_MS = 6000;
-    while (!isPerfect(best.ev) && Date.now() - start < timeBudgetMs) {
-      const remain = timeBudgetMs - (Date.now() - start);
-      if (remain < 200) break;
+    // Lan 1: chay trong timeBudgetMs "mem" (nhanh, du cho hau het truong hop).
+    // Neu het timeBudgetMs ma VAN con GV thieu buoi nghi (yeu cau bat buoc), tiep tuc
+    // thu them (restart tu phuong an moi + anneal co huong ve dung GV vi pham) cho den
+    // hardTimeBudgetMs, thay vi tra ve ket qua vi pham ngay.
+    while (!isPerfect(best.ev) && Date.now() - start < hardTimeBudgetMs) {
+      const budgetNow = restOk(best.ev) ? timeBudgetMs : hardTimeBudgetMs;
+      const remain = budgetNow - (Date.now() - start);
+      if (remain < 200) {
+        if (restOk(best.ev)) break; // het ngan sach "mem" va da dat yeu cau bat buoc -> dung, con lai la toi uu mem
+        if (Date.now() - start >= hardTimeBudgetMs) break;
+        continue;
+      }
       const slice = Math.min(remain, RESTART_SLICE_MS);
       attempts++;
       const improved = localSearchImprove(
@@ -635,12 +697,24 @@
         best = { assign: improved.assign, ev: improved.ev };
       }
       if (isPerfect(best.ev)) break;
-      if (Date.now() - start < timeBudgetMs - 200) {
+      if (Date.now() - start < hardTimeBudgetMs - 200) {
         const alt = attemptOnce(instances, domains, maxStepsPerAttempt, roomCapacity, fullRules, SLOTS);
         if (alt) baseAssign = alt;
       }
     }
-    return { instances, best, attempts, warnings, totalsProblems, clusterGroups, SLOTS, NBUOI, gridInfo, rules: fullRules };
+    return {
+      instances,
+      best,
+      attempts,
+      warnings,
+      totalsProblems,
+      clusterGroups,
+      SLOTS,
+      NBUOI,
+      gridInfo,
+      rules: fullRules,
+      restRequirementMet: restOk(best.ev),
+    };
   }
 
   global.TKBEngine3 = {
